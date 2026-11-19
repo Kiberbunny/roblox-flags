@@ -3,6 +3,8 @@ package dev.robloxflags.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,6 +63,7 @@ fun FlagsScreen() {
     var availableStock by remember {
         mutableStateOf(FlagsWriter.PRESETS.filterNot { it.first in FlagPrefs.deletedStock(context) })
     }
+    var presetsOpen by remember { mutableStateOf(false) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -119,48 +122,49 @@ fun FlagsScreen() {
                 }
             }
 
-            // Пресеты встроенные
+            // Пресеты встроенные (шторка, по умолчанию закрыта)
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Пресеты", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(8.dp))
-                    availableStock.forEach { (name, presetJson) ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    json = presetJson
-                                    statusMsg = "Пресет выбран: $name"
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) { Text(name) }
-                            Spacer(Modifier.width(8.dp))
-                            OutlinedButton(
-                                onClick = {
-                                    FlagPrefs.deleteStock(context, name)
-                                    availableStock = FlagsWriter.PRESETS.filterNot {
-                                        it.first in FlagPrefs.deletedStock(context)
-                                    }
-                                    statusMsg = "Удалён: $name (можно вернуть в настройках)"
-                                }
-                            ) { Text("✕") }
-                        }
-                        Spacer(Modifier.height(6.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { presetsOpen = !presetsOpen }
+                    ) {
+                        Text("Пресеты", style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.weight(1f))
+                        Text(if (presetsOpen) "▲" else "▼", style = MaterialTheme.typography.titleMedium)
                     }
-                    Spacer(Modifier.height(4.dp))
-                    OutlinedButton(
-                        onClick = {
-                            val ok = FlagsWriter.apply("{}")
-                            statusMsg = if (ok) {
-                                "✓ Флаги очищены (дефолты)."
-                            } else {
-                                "✗ Не удалось. Нужны root/Shizuku."
+                    AnimatedVisibility(visible = presetsOpen) {
+                        Column {
+                            Spacer(Modifier.height(8.dp))
+                            availableStock.forEach { (name, presetJson) ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            json = presetJson
+                                            statusMsg = "Пресет выбран: $name"
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) { Text(name) }
+                                    Spacer(Modifier.width(8.dp))
+                                    OutlinedButton(
+                                        onClick = {
+                                            FlagPrefs.deleteStock(context, name)
+                                            availableStock = FlagsWriter.PRESETS.filterNot {
+                                                it.first in FlagPrefs.deletedStock(context)
+                                            }
+                                            statusMsg = "Удалён: $name (можно вернуть в настройках)"
+                                        }
+                                    ) { Text("✕") }
+                                }
+                                Spacer(Modifier.height(6.dp))
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Очистить (дефолтные флаги)") }
+                        }
+                    }
                 }
             }
 
@@ -258,6 +262,16 @@ fun FlagsScreen() {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Применить и перезапустить Roblox")
+            }
+
+            OutlinedButton(
+                onClick = {
+                    json = ""
+                    statusMsg = "Поле ввода очищено"
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Очистить поле ввода")
             }
 
             if (statusMsg != null) {
