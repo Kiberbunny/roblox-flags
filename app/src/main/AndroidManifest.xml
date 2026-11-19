@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Только запись в /data/local/tmp с привилегиями (su/Shizuku),
-         в приложении никаких разрешений не требуется. -->
+    <!-- Shizuku API -->
+    <uses-permission android:name="rikka.shizuku.permission.API" />
 
     <application
         android:allowBackup="true"
@@ -18,6 +18,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.PERMISSION_GRANT_RUNTIME_PERMISSIONS" />
     </application>
 
 </manifest>
