@@ -60,9 +60,6 @@ fun FlagsScreen() {
     var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
     var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
-    var availableStock by remember {
-        mutableStateOf(FlagsWriter.PRESETS.filterNot { it.first in FlagPrefs.deletedStock(context) })
-    }
     var presetsOpen by remember { mutableStateOf(false) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
 
@@ -138,29 +135,14 @@ fun FlagsScreen() {
                     AnimatedVisibility(visible = presetsOpen) {
                         Column {
                             Spacer(Modifier.height(8.dp))
-                            availableStock.forEach { (name, presetJson) ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
+                            FlagsWriter.PRESETS.forEach { (name, presetJson) ->
+                                OutlinedButton(
+                                    onClick = {
+                                        json = presetJson
+                                        statusMsg = "Пресет выбран: $name"
+                                    },
                                     modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    OutlinedButton(
-                                        onClick = {
-                                            json = presetJson
-                                            statusMsg = "Пресет выбран: $name"
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    ) { Text(name) }
-                                    Spacer(Modifier.width(8.dp))
-                                    OutlinedButton(
-                                        onClick = {
-                                            FlagPrefs.deleteStock(context, name)
-                                            availableStock = FlagsWriter.PRESETS.filterNot {
-                                                it.first in FlagPrefs.deletedStock(context)
-                                            }
-                                            statusMsg = "Удалён: $name (можно вернуть в настройках)"
-                                        }
-                                    ) { Text("✕") }
-                                }
+                                ) { Text(name) }
                                 Spacer(Modifier.height(6.dp))
                             }
                         }
@@ -197,22 +179,6 @@ fun FlagsScreen() {
                             Spacer(Modifier.height(6.dp))
                         }
                     }
-                }
-            }
-
-            // Настройки
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Настройки", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = {
-                            FlagPrefs.restoreDefaults(context)
-                            availableStock = FlagsWriter.PRESETS
-                            statusMsg = "Стоковые пресеты восстановлены"
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Вернуть стоковые пресеты") }
                 }
             }
 
