@@ -5,11 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -26,7 +28,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.robloxflags.app.ui.theme.AppTheme
@@ -47,9 +51,13 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FlagsScreen() {
+    val context = LocalContext.current
+
     var rootReady by remember { mutableStateOf(RootSupport.available()) }
     var shizukuReady by remember { mutableStateOf(ShizukuSupport.available()) }
     var json by remember { mutableStateOf("") }
+    var newName by remember { mutableStateOf("") }
+    var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -108,7 +116,7 @@ fun FlagsScreen() {
                 }
             }
 
-            // Пресеты
+            // Пресеты встроенные
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Пресеты", style = MaterialTheme.typography.titleMedium)
@@ -126,6 +134,38 @@ fun FlagsScreen() {
                 }
             }
 
+            // Мои пресеты
+            if (savedPresets.isNotEmpty()) {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("Мои пресеты", style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(8.dp))
+                        savedPresets.forEach { (name, presetJson) ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        json = presetJson
+                                        statusMsg = "Пресет выбран: $name"
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text(name) }
+                                Spacer(Modifier.width(8.dp))
+                                OutlinedButton(
+                                    onClick = {
+                                        FlagPrefs.remove(context, name)
+                                        savedPresets = FlagPrefs.load(context)
+                                    }
+                                ) { Text("✕") }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                        }
+                    }
+                }
+            }
+
             // JSON
             OutlinedTextField(
                 value = json,
@@ -135,6 +175,30 @@ fun FlagsScreen() {
                     .fillMaxWidth()
                     .height(140.dp)
             )
+
+            // Сохранить текущий
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    label = { Text("Имя пресета") },
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        if (newName.isNotBlank()) {
+                            FlagPrefs.save(context, newName.trim(), json)
+                            savedPresets = FlagPrefs.load(context)
+                            statusMsg = "Сохранено: ${newName.trim()}"
+                            newName = ""
+                        }
+                    }
+                ) { Text("Сохранить") }
+            }
 
             Button(
                 onClick = {
@@ -157,6 +221,13 @@ fun FlagsScreen() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            Text(
+                text = "Файл: /data/local/tmp/ClientAppSettings.json. " +
+                    "Roblox чтит только allowlist флагов; ToS — серая зона.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
