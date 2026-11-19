@@ -58,6 +58,9 @@ fun FlagsScreen() {
     var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
     var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
+    var availableStock by remember {
+        mutableStateOf(FlagsWriter.PRESETS.filterNot { it.first in FlagPrefs.deletedStock(context) })
+    }
     var statusMsg by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -121,14 +124,29 @@ fun FlagsScreen() {
                 Column(Modifier.padding(16.dp)) {
                     Text("Пресеты", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
-                    FlagsWriter.PRESETS.forEach { (name, presetJson) ->
-                        OutlinedButton(
-                            onClick = {
-                                json = presetJson
-                                statusMsg = "Пресет выбран: $name"
-                            },
+                    availableStock.forEach { (name, presetJson) ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text(name) }
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    json = presetJson
+                                    statusMsg = "Пресет выбран: $name"
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) { Text(name) }
+                            Spacer(Modifier.width(8.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    FlagPrefs.deleteStock(context, name)
+                                    availableStock = FlagsWriter.PRESETS.filterNot {
+                                        it.first in FlagPrefs.deletedStock(context)
+                                    }
+                                    statusMsg = "Удалён: $name (можно вернуть в настройках)"
+                                }
+                            ) { Text("✕") }
+                        }
                         Spacer(Modifier.height(6.dp))
                     }
                 }
@@ -163,6 +181,22 @@ fun FlagsScreen() {
                             Spacer(Modifier.height(6.dp))
                         }
                     }
+                }
+            }
+
+            // Настройки
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Настройки", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            FlagPrefs.restoreDefaults(context)
+                            availableStock = FlagsWriter.PRESETS
+                            statusMsg = "Стоковые пресеты восстановлены"
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Вернуть стоковые пресеты") }
                 }
             }
 
