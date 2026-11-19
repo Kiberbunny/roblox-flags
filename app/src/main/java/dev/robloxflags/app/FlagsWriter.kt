@@ -21,8 +21,7 @@ object FlagsWriter {
         "Boost FPS" to """{"DFIntTextureQualityOverride":1,"DFIntDebugFRMQualityLevelOverride":1,"FFlagDebugGraphicsPreferD3D11":true}""",
         "120 FPS + оптимизации" to """{"DFIntTaskSchedulerTargetFps":120,"DFIntTextureQualityOverride":1,"DFIntDebugFRMQualityLevelOverride":1,"FFlagDebugGraphicsPreferD3D11":true}""",
         "FPS 120" to """{"DFIntTaskSchedulerTargetFps":120}""",
-        "FPS 60" to """{"DFIntTaskSchedulerTargetFps":60}""",
-        "Очистить" to """{}"""
+        "FPS 60" to """{"DFIntTaskSchedulerTargetFps":60}"""
     )
 
     fun apply(json: String): Boolean {

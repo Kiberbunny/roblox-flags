@@ -149,6 +149,18 @@ fun FlagsScreen() {
                         }
                         Spacer(Modifier.height(6.dp))
                     }
+                    Spacer(Modifier.height(4.dp))
+                    OutlinedButton(
+                        onClick = {
+                            val ok = FlagsWriter.apply("{}")
+                            statusMsg = if (ok) {
+                                "✓ Флаги очищены (дефолты)."
+                            } else {
+                                "✗ Не удалось. Нужны root/Shizuku."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Очистить (дефолтные флаги)") }
                 }
             }
 
