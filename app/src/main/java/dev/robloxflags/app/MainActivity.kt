@@ -66,7 +66,7 @@ fun FlagsScreen() {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Roblox Flags", fontWeight = FontWeight.SemiBold) })
+            TopAppBar(title = { Text("RBflags", fontWeight = FontWeight.SemiBold) })
         }
     ) { padding ->
         Column(
