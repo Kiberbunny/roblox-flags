@@ -22,6 +22,9 @@ android {
 
     buildTypes {
         release {
+            // Подпись debug-ключом — чтобы release можно было установить
+            // (в CI нет продакшен-ключа).
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
