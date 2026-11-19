@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.RobloxFlags" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>
