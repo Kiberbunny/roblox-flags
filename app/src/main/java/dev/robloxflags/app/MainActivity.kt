@@ -61,6 +61,7 @@ fun FlagsScreen() {
     var newName by remember { mutableStateOf("") }
     var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
     var presetsOpen by remember { mutableStateOf(false) }
+    var myPresetsOpen by remember { mutableStateOf(false) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -154,29 +155,42 @@ fun FlagsScreen() {
             if (savedPresets.isNotEmpty()) {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Мои пресеты", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(8.dp))
-                        savedPresets.forEach { (name, presetJson) ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        json = presetJson
-                                        statusMsg = "Пресет выбран: $name"
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                ) { Text(name) }
-                                Spacer(Modifier.width(8.dp))
-                                OutlinedButton(
-                                    onClick = {
-                                        FlagPrefs.remove(context, name)
-                                        savedPresets = FlagPrefs.load(context)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { myPresetsOpen = !myPresetsOpen }
+                        ) {
+                            Text("Мои пресеты", style = MaterialTheme.typography.titleMedium)
+                            Spacer(Modifier.weight(1f))
+                            Text(if (myPresetsOpen) "▲" else "▼", style = MaterialTheme.typography.titleMedium)
+                        }
+                        AnimatedVisibility(visible = myPresetsOpen) {
+                            Column {
+                                Spacer(Modifier.height(8.dp))
+                                savedPresets.forEach { (name, presetJson) ->
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                json = presetJson
+                                                statusMsg = "Пресет выбран: $name"
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        ) { Text(name) }
+                                        Spacer(Modifier.width(8.dp))
+                                        OutlinedButton(
+                                            onClick = {
+                                                FlagPrefs.remove(context, name)
+                                                savedPresets = FlagPrefs.load(context)
+                                            }
+                                        ) { Text("✕") }
                                     }
-                                ) { Text("✕") }
+                                    Spacer(Modifier.height(6.dp))
+                                }
                             }
-                            Spacer(Modifier.height(6.dp))
                         }
                     }
                 }
