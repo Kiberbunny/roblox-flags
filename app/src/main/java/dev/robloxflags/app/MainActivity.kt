@@ -44,15 +44,14 @@ class MainActivity : ComponentActivity() {
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
         if (requestCode == PERMISSION_REQUEST) {
             if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                flagShizukuReady = true
+                ShizukuState.setReady(true)
             }
         }
     }
 
-    private var flagShizukuReady = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ShizukuState.refresh()
         setContent {
             AppTheme {
                 FlagsScreen()
@@ -62,9 +61,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (!flagShizukuReady) {
-            Shizuku.addRequestPermissionResultListener(permissionListener)
-        }
+        ShizukuState.refresh()
+        Shizuku.addRequestPermissionResultListener(permissionListener)
     }
 
     override fun onPause() {
@@ -83,7 +81,6 @@ fun FlagsScreen() {
     val context = LocalContext.current
 
     var rootReady by remember { mutableStateOf(RootSupport.available()) }
-    var shizukuReady by remember { mutableStateOf(ShizukuSupport.available()) }
     var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
     var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
@@ -127,7 +124,7 @@ fun FlagsScreen() {
                     Text("Shizuku", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        if (shizukuReady) "Разрешение есть ✓"
+                        if (ShizukuState.ready) "Разрешение есть ✓"
                         else "Нет разрешения. Подтверди в Shizuku.",
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -145,7 +142,7 @@ fun FlagsScreen() {
                                 statusMsg = "Shizuku недоступен: ${e.message ?: "сервис не запущен"}."
                             }
                         },
-                        enabled = !shizukuReady,
+                        enabled = !ShizukuState.ready,
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Запросить разрешение") }
                 }
@@ -263,11 +260,12 @@ fun FlagsScreen() {
 
             Button(
                 onClick = {
-                    val ok = FlagsWriter.apply(json)
-                    statusMsg = if (ok) {
-                        "✓ Применено. Roblox перезапущен."
-                    } else {
-                        "✗ Не удалось. Нужны root/Shizuku."
+                    val result = FlagsWriter.apply(json)
+                    statusMsg = when {
+                        result.error != null -> "✗ ${result.error}"
+                        result.written && result.restarted -> "✓ Применено. Roblox перезапущен."
+                        result.written -> "✓ Записано, но Roblox не перезапущен (установлен?)."
+                        else -> "✗ Не удалось записать. Нужны root/Shizuku."
                     }
                 },
                 modifier = Modifier.fillMaxWidth()

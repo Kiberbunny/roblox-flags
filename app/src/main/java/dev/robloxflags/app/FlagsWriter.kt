@@ -24,17 +24,23 @@ object FlagsWriter {
         "FPS 60" to """{"DFIntTaskSchedulerTargetFps":60}"""
     )
 
-    fun apply(json: String): Boolean {
+    fun apply(json: String): ApplyResult {
         val normalized = try {
             JSONObject(if (json.isBlank()) "{}" else json).toString()
         } catch (e: Exception) {
-            return false
+            return ApplyResult(false, false, "Невалидный JSON")
         }
         val write = "printf '%s\\n' '${normalized.replace("'", "'\\''")}' > $SETTINGS_FILE"
         val writeOk = PrivilegedShell.run(write)
         val restartOk = if (writeOk) {
             PrivilegedShell.run("am force-stop $ROBLOX_PACKAGE")
         } else false
-        return writeOk && restartOk
+        return ApplyResult(writeOk, restartOk, null)
     }
+
+    data class ApplyResult(
+        val written: Boolean,
+        val restarted: Boolean,
+        val error: String?
+    )
 }
