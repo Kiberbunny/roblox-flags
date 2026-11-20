@@ -1,5 +1,6 @@
 package dev.robloxflags.app
 
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -40,12 +41,38 @@ import rikka.shizuku.Shizuku
 
 class MainActivity : ComponentActivity() {
 
+    private val permissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+        if (requestCode == PERMISSION_REQUEST) {
+            if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                flagShizukuReady = true
+            }
+        }
+    }
+
+    private var flagShizukuReady = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             AppTheme {
                 FlagsScreen()
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!flagShizukuReady) {
+            Shizuku.addRequestPermissionResultListener(permissionListener)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        try {
+            Shizuku.removeRequestPermissionResultListener(permissionListener)
+        } catch (e: Exception) {
+            // ignore
         }
     }
 }
@@ -56,8 +83,7 @@ fun FlagsScreen() {
     val context = LocalContext.current
 
     var rootReady by remember { mutableStateOf(RootSupport.available()) }
-    var shizukuReady by remember { mutableStateOf(ShizukuSupport.available()) }
-    var json by remember { mutableStateOf("") }
+    var shizukuReady by remember { mutableStateOf(ShizukuSupport.available()) }    var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
     var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
     var presetsOpen by remember { mutableStateOf(false) }
@@ -107,11 +133,15 @@ fun FlagsScreen() {
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = {
-                            if (!Shizuku.isPreV11()) {
-                                Shizuku.requestPermission(PERMISSION_REQUEST)
-                                statusMsg = "Подтверди в Shizuku, затем вернись."
-                            } else {
-                                statusMsg = "Shizuku: нужен Android 11+ или root."
+                            try {
+                                if (!Shizuku.isPreV11()) {
+                                    Shizuku.requestPermission(PERMISSION_REQUEST)
+                                    statusMsg = "Подтверди в Shizuku, затем вернись."
+                                } else {
+                                    statusMsg = "Shizuku: нужен Android 11+ или root."
+                                }
+                            } catch (e: Exception) {
+                                statusMsg = "Shizuku недоступен: ${e.message ?: "сервис не запущен"}."
                             }
                         },
                         enabled = !shizukuReady,
