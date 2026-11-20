@@ -83,7 +83,8 @@ fun FlagsScreen() {
     val context = LocalContext.current
 
     var rootReady by remember { mutableStateOf(RootSupport.available()) }
-    var shizukuReady by remember { mutableStateOf(ShizukuSupport.available()) }    var json by remember { mutableStateOf("") }
+    var shizukuReady by remember { mutableStateOf(ShizukuSupport.available()) }
+    var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
     var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
     var presetsOpen by remember { mutableStateOf(false) }
