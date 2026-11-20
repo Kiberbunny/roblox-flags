@@ -17,7 +17,7 @@ object ShizukuState {
         ready = ShizukuSupport.available()
     }
 
-    fun setReady(value: Boolean) {
+    fun markReady(value: Boolean) {
         ready = value
     }
 }

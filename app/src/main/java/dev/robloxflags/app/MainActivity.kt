@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
         if (requestCode == PERMISSION_REQUEST) {
             if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                ShizukuState.setReady(true)
+                ShizukuState.markReady(true)
             }
         }
     }
