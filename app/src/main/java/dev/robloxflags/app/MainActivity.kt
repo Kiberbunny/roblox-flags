@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,7 +85,7 @@ class MainActivity : ComponentActivity() {
 fun FlagsScreen() {
     val context = LocalContext.current
 
-    var rootReady by remember { mutableStateOf(RootSupport.available()) }
+    var rootReady by remember { mutableStateOf(false) }
     var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
     var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
@@ -93,6 +94,10 @@ fun FlagsScreen() {
     var statusMsg by remember { mutableStateOf<String?>(null) }
     var applying by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        rootReady = withContext(Dispatchers.IO) { RootSupport.available() }
+    }
 
     Scaffold(
         topBar = {
@@ -118,7 +123,11 @@ fun FlagsScreen() {
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
-                        onClick = { rootReady = RootSupport.request() },
+                        onClick = {
+                            scope.launch {
+                                rootReady = withContext(Dispatchers.IO) { RootSupport.request() }
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Выдать рут") }
                 }
