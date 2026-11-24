@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.robloxflags.app.ui.theme.AppTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 
 class MainActivity : ComponentActivity() {
@@ -87,6 +91,8 @@ fun FlagsScreen() {
     var presetsOpen by remember { mutableStateOf(false) }
     var myPresetsOpen by remember { mutableStateOf(false) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
+    var applying by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -260,17 +266,26 @@ fun FlagsScreen() {
 
             Button(
                 onClick = {
-                    val result = FlagsWriter.apply(json)
-                    statusMsg = when {
-                        result.error != null -> "✗ ${result.error}"
-                        result.written && result.restarted -> "✓ Применено. Roblox перезапущен."
-                        result.written -> "✓ Записано, но Roblox не перезапущен (установлен?)."
-                        else -> "✗ Не удалось записать. Нужны root/Shizuku."
+                    if (applying) return@Button
+                    applying = true
+                    statusMsg = "Применяю…"
+                    scope.launch(Dispatchers.IO) {
+                        val result = FlagsWriter.apply(json)
+                        withContext(Dispatchers.Main) {
+                            statusMsg = when {
+                                result.error != null -> "✗ ${result.error}"
+                                result.written && result.restarted -> "✓ Применено. Roblox перезапущен."
+                                result.written -> "✓ Записано, но Roblox не перезапущен (установлен?)."
+                                else -> "✗ Не удалось записать. Нужны root/Shizuku."
+                            }
+                            applying = false
+                        }
                     }
                 },
+                enabled = !applying,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Применить и перезапустить Roblox")
+                Text(if (applying) "Применяю…" else "Применить и перезапустить Roblox")
             }
 
             OutlinedButton(

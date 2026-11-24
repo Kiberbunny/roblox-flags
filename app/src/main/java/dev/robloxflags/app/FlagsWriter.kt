@@ -31,11 +31,12 @@ object FlagsWriter {
             return ApplyResult(false, false, "Невалидный JSON")
         }
         val write = "printf '%s\\n' '${normalized.replace("'", "'\\''")}' > $SETTINGS_FILE"
-        val writeOk = PrivilegedShell.run(write)
-        val restartOk = if (writeOk) {
-            PrivilegedShell.run("am force-stop $ROBLOX_PACKAGE")
-        } else false
-        return ApplyResult(writeOk, restartOk, null)
+        val writeResult = PrivilegedShell.run(write)
+        if (!writeResult.ok) {
+            return ApplyResult(false, false, writeResult.error)
+        }
+        val restartOk = PrivilegedShell.run("am force-stop $ROBLOX_PACKAGE").ok
+        return ApplyResult(true, restartOk, null)
     }
 
     data class ApplyResult(

@@ -1,39 +1,34 @@
 package dev.robloxflags.app.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF00696E),
+    primary = Color(0xFF0B7A1E),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF9CF1F6),
-    onPrimaryContainer = Color(0xFF002021),
-    secondary = Color(0xFF4A6365),
-    tertiary = Color(0xFF4B607C),
-    background = Color(0xFFF4FAFB),
-    surface = Color(0xFFF4FAFB),
+    primaryContainer = Color(0xFFA6F5A8),
+    onPrimaryContainer = Color(0xFF002205),
+    secondary = Color(0xFF4F6B50),
+    tertiary = Color(0xFF3D6B47),
+    background = Color(0xFFF5FBF4),
+    surface = Color(0xFFF5FBF4),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF80D4DA),
-    onPrimary = Color(0xFF003739),
-    primaryContainer = Color(0xFF004F53),
-    onPrimaryContainer = Color(0xFF9CF1F6),
-    secondary = Color(0xFFB1CBCE),
-    tertiary = Color(0xFFB3C8E8),
-    background = Color(0xFF0E1516),
-    surface = Color(0xFF0E1516),
+    primary = Color(0xFF8EE595),
+    onPrimary = Color(0xFF003910),
+    primaryContainer = Color(0xFF00531A),
+    onPrimaryContainer = Color(0xFFA6F5A8),
+    secondary = Color(0xFFB5CCB6),
+    tertiary = Color(0xFFA1CFD3),
+    background = Color(0xFF0E1510),
+    surface = Color(0xFF0E1510),
 )
 
 private val AppShapes = Shapes(
@@ -46,19 +41,11 @@ private val AppShapes = Shapes(
 
 @Composable
 fun AppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val context = LocalContext.current
-    val colorScheme = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColors
-        else -> LightColors
-    }
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (darkTheme) DarkColors else LightColors,
         shapes = AppShapes,
         content = content
     )
