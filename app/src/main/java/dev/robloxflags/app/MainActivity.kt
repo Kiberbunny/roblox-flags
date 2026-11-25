@@ -307,6 +307,20 @@ fun FlagsScreen() {
                 Text("Очистить поле ввода")
             }
 
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val error = withContext(Dispatchers.IO) {
+                            FlagsWriter.saveToDownloads(context, json)
+                        }
+                        statusMsg = error ?: "✓ Сохранено: Download/rbflags.json"
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Сохранить в Download")
+            }
+
             if (statusMsg != null) {
                 Text(
                     text = statusMsg!!,
