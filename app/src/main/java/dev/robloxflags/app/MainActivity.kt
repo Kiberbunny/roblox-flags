@@ -1,6 +1,8 @@
 package dev.robloxflags.app
 
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -36,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.robloxflags.app.ui.theme.AppTheme
@@ -101,7 +106,20 @@ fun FlagsScreen() {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("RBflags", fontWeight = FontWeight.SemiBold) })
+            TopAppBar(
+                title = { Text("RBflags", fontWeight = FontWeight.SemiBold) },
+                actions = {
+                    IconButton(onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
+                    }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_coffee),
+                            contentDescription = "Поддержать",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            )
         }
     ) { padding ->
         Column(
@@ -321,8 +339,15 @@ fun FlagsScreen() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            Text(
+                text = "Автор: Kiberbunny · $REPO_URL",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
 
 private const val PERMISSION_REQUEST = 1001
+private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
