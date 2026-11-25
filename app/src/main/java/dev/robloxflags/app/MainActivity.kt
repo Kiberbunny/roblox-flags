@@ -113,7 +113,7 @@ fun FlagsScreen() {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
                     }) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_coffee),
+                            painter = painterResource(R.drawable.ic_github),
                             contentDescription = "Поддержать",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
