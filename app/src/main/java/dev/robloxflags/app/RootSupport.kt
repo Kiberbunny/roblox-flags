@@ -30,5 +30,18 @@ object RootSupport {
     }
 
     /** Вызвать запрос прав (диалог root-менеджера). */
-    fun request(): Boolean = available()
+    fun request(): Boolean {
+        for (su in SU_PATHS) {
+            try {
+                // Запускаем su с простой командой — это вызовет диалог рут-менеджера
+                val p = ProcessBuilder(su, "-c", "id").redirectErrorStream(true).start()
+                val output = p.inputStream.bufferedReader().readText()
+                if (p.waitFor() == 0) return true
+                if (output.isNotBlank()) Log.w(TAG, "$su: $output")
+            } catch (e: Exception) {
+                Log.w(TAG, "$su недоступен: ${e.message}")
+            }
+        }
+        return false
+    }
 }
