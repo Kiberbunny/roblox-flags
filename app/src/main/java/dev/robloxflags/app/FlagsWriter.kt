@@ -21,7 +21,8 @@ object FlagsWriter {
         "Boost FPS" to """{"DFIntTextureQualityOverride":1,"DFIntDebugFRMQualityLevelOverride":1,"FFlagDebugGraphicsPreferD3D11":true}""",
         "120 FPS + оптимизации" to """{"DFIntTaskSchedulerTargetFps":120,"DFIntTextureQualityOverride":1,"DFIntDebugFRMQualityLevelOverride":1,"FFlagDebugGraphicsPreferD3D11":true}""",
         "FPS 120" to """{"DFIntTaskSchedulerTargetFps":120}""",
-        "FPS 60" to """{"DFIntTaskSchedulerTargetFps":60}"""
+        "FPS 60" to """{"DFIntTaskSchedulerTargetFps":60}""",
+        "PC Graphics" to """{"FFlagDebugGraphicsPreferVulkan":true,"FFlagDebugForceFutureIsBrightPhase3":true,"FFlagFutureIsBrightPhase3Vulkan":true,"DFIntDebugFRMQualityLevelOverride":21,"DFFlagTextureQualityOverrideEnabled":true,"DFIntTextureQualityOverride":3,"FIntDebugForceMSAASamples":2,"DFFlagDisableDPIScale":true,"FIntFRMMaxGrassDistance":200,"FIntFRMMinGrassDistance":50,"FIntRenderShadowIntensity":100,"FFlagFastGPULightCulling3":true,"FFlagCommitToGraphicsQualityFix":true,"FFlagFixGraphicsQuality":true}"""
     )
 
     fun apply(json: String): ApplyResult {
