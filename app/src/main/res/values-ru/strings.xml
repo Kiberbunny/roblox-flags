@@ -1,0 +1,46 @@
+<resources>
+    <string name="app_name">RBflags</string>
+
+    <!-- Root -->
+    <string name="root_title">Рут</string>
+    <string name="root_available">Права есть ✓</string>
+    <string name="root_unavailable">Нет прав.</string>
+    <string name="root_request">Выдать рут</string>
+
+    <!-- Shizuku -->
+    <string name="shizuku_title">Shizuku</string>
+    <string name="shizuku_ready">Разрешение есть ✓</string>
+    <string name="shizuku_not_ready">Нет разрешения. Подтверди в Shizuku.</string>
+    <string name="shizuku_request">Запросить разрешение</string>
+    <string name="shizuku_transsion_warning">⚠ На Tecno/Infinix/Itel Shizuku может убить приложение. Используй ADB: adb shell sh /sdcard/Android/data/mo.shizuku.privileged.api/start.sh</string>
+    <string name="shizuku_pre_v11">Shizuku: нужен Android 11+ или рут.</string>
+    <string name="shizuku_unavailable">Shizuku недоступен: %s</string>
+
+    <!-- Presets -->
+    <string name="presets_title">Пресеты</string>
+    <string name="my_presets_title">Мои пресеты</string>
+    <string name="preset_selected">Пресет выбран: %s</string>
+    <string name="preset_saved">Сохранено: %s</string>
+
+    <!-- JSON Input -->
+    <string name="json_label">JSON флагов</string>
+    <string name="preset_name_label">Имя пресета</string>
+    <string name="save_preset">Сохранить</string>
+    <string name="apply_restart">Применить и перезапустить Roblox</string>
+    <string name="applying">Применяю…</string>
+    <string name="clear_input">Очистить поле ввода</string>
+
+    <!-- Status Messages -->
+    <string name="status_applied_restarted">✓ Применено. Roblox перезапущен.</string>
+    <string name="status_applied_not_restarted">✓ Записано, но Roblox не перезапущен (установлен?).</string>
+    <string name="status_failed_write">✗ Не удалось записать. Нужны рут/Shizuku.</string>
+    <string name="status_error">✗ %s</string>
+    <string name="status_cleared">Поле ввода очищено</string>
+
+    <!-- Footer -->
+    <string name="footer_info">Файл: /data/local/tmp/ClientAppSettings.json. Roblox чтит только allowlist флагов; ToS — серая зона.</string>
+    <string name="footer_author">Автор: Kiberbunny · %s</string>
+
+    <!-- Dialog -->
+    <string name="confirm_delete">✕</string>
+</resources>
