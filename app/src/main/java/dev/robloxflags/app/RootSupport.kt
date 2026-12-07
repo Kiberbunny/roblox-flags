@@ -33,7 +33,6 @@ object RootSupport {
     fun request(): Boolean {
         for (su in SU_PATHS) {
             try {
-                // Запускаем su с простой командой — это вызовет диалог рут-менеджера
                 val p = ProcessBuilder(su, "-c", "id").redirectErrorStream(true).start()
                 val output = p.inputStream.bufferedReader().readText()
                 if (p.waitFor() == 0) return true
