@@ -3,6 +3,7 @@ package dev.robloxflags.app
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -100,6 +101,9 @@ fun FlagsScreen() {
     var applying by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
+    // TECNO/Transsion: Shizuku request kills app — show adb hint
+    val isTranssion = remember { Build.BRAND.lowercase() in setOf("tecno", "infinix", "itel", "transsion") }
+
     LaunchedEffect(Unit) {
         rootReady = withContext(Dispatchers.IO) { RootSupport.available() }
     }
@@ -161,6 +165,15 @@ fun FlagsScreen() {
                         else "Нет разрешения. Подтверди в Shizuku.",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    if (isTranssion && !ShizukuState.ready) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "⚠ На Tecno/Infinix/Itel Shizuku может убить приложение. " +
+                                "Используй ADB: adb shell sh /sdcard/Android/data/mo.shizuku.privileged.api/start.sh",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = {
