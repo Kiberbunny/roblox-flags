@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.robloxflags.app.ui.theme.AppTheme
@@ -111,14 +112,14 @@ fun FlagsScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("RBflags", fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
                     }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_github),
-                            contentDescription = "Поддержать",
+                            contentDescription = stringResource(R.string.app_name),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -137,10 +138,10 @@ fun FlagsScreen() {
             // Root
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Root", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.root_title), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        if (rootReady) "Права есть ✓" else "Нет прав.",
+                        if (rootReady) stringResource(R.string.root_available) else stringResource(R.string.root_unavailable),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(8.dp))
@@ -151,25 +152,24 @@ fun FlagsScreen() {
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Выдать рут") }
+                    ) { Text(stringResource(R.string.root_request)) }
                 }
             }
 
             // Shizuku
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Shizuku", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.shizuku_title), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        if (ShizukuState.ready) "Разрешение есть ✓"
-                        else "Нет разрешения. Подтверди в Shizuku.",
+                        if (ShizukuState.ready) stringResource(R.string.shizuku_ready)
+                        else stringResource(R.string.shizuku_not_ready),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     if (isTranssion && !ShizukuState.ready) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "⚠ На Tecno/Infinix/Itel Shizuku может убить приложение. " +
-                                "Используй ADB: adb shell sh /sdcard/Android/data/mo.shizuku.privileged.api/start.sh",
+                            stringResource(R.string.shizuku_transsion_warning),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -180,17 +180,17 @@ fun FlagsScreen() {
                             try {
                                 if (!Shizuku.isPreV11()) {
                                     Shizuku.requestPermission(PERMISSION_REQUEST)
-                                    statusMsg = "Подтверди в Shizuku, затем вернись."
+                                    statusMsg = stringResource(R.string.shizuku_not_ready)
                                 } else {
-                                    statusMsg = "Shizuku: нужен Android 11+ или root."
+                                    statusMsg = stringResource(R.string.shizuku_pre_v11)
                                 }
                             } catch (e: Exception) {
-                                statusMsg = "Shizuku недоступен: ${e.message ?: "сервис не запущен"}."
+                                statusMsg = stringResource(R.string.shizuku_unavailable, e.message ?: "сервис не запущен")
                             }
                         },
                         enabled = !ShizukuState.ready,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Запросить разрешение") }
+                    ) { Text(stringResource(R.string.shizuku_request)) }
                 }
             }
 
@@ -203,7 +203,7 @@ fun FlagsScreen() {
                             .fillMaxWidth()
                             .clickable { presetsOpen = !presetsOpen }
                     ) {
-                        Text("Пресеты", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.presets_title), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.weight(1f))
                         Text(if (presetsOpen) "▲" else "▼", style = MaterialTheme.typography.titleMedium)
                     }
@@ -214,7 +214,7 @@ fun FlagsScreen() {
                                 OutlinedButton(
                                     onClick = {
                                         json = presetJson
-                                        statusMsg = "Пресет выбран: $name"
+                                        statusMsg = stringResource(R.string.preset_selected, name)
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) { Text(name) }
@@ -235,7 +235,7 @@ fun FlagsScreen() {
                                 .fillMaxWidth()
                                 .clickable { myPresetsOpen = !myPresetsOpen }
                         ) {
-                            Text("Мои пресеты", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.my_presets_title), style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.weight(1f))
                             Text(if (myPresetsOpen) "▲" else "▼", style = MaterialTheme.typography.titleMedium)
                         }
@@ -250,7 +250,7 @@ fun FlagsScreen() {
                                         OutlinedButton(
                                             onClick = {
                                                 json = presetJson
-                                                statusMsg = "Пресет выбран: $name"
+                                                statusMsg = stringResource(R.string.preset_selected, name)
                                             },
                                             modifier = Modifier.weight(1f)
                                         ) { Text(name) }
@@ -260,7 +260,7 @@ fun FlagsScreen() {
                                                 FlagPrefs.remove(context, name)
                                                 savedPresets = FlagPrefs.load(context)
                                             }
-                                        ) { Text("✕") }
+                                        ) { Text(stringResource(R.string.confirm_delete)) }
                                     }
                                     Spacer(Modifier.height(6.dp))
                                 }
@@ -274,7 +274,7 @@ fun FlagsScreen() {
             OutlinedTextField(
                 value = json,
                 onValueChange = { json = it },
-                label = { Text("JSON флагов") },
+                label = { Text(stringResource(R.string.json_label)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
@@ -288,7 +288,7 @@ fun FlagsScreen() {
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
-                    label = { Text("Имя пресета") },
+                    label = { Text(stringResource(R.string.preset_name_label)) },
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -297,26 +297,26 @@ fun FlagsScreen() {
                         if (newName.isNotBlank()) {
                             FlagPrefs.save(context, newName.trim(), json)
                             savedPresets = FlagPrefs.load(context)
-                            statusMsg = "Сохранено: ${newName.trim()}"
+                            statusMsg = stringResource(R.string.preset_saved, newName.trim())
                             newName = ""
                         }
                     }
-                ) { Text("Сохранить") }
+                ) { Text(stringResource(R.string.save_preset)) }
             }
 
             Button(
                 onClick = {
                     if (applying) return@Button
                     applying = true
-                    statusMsg = "Применяю…"
+                    statusMsg = stringResource(R.string.applying)
                     scope.launch(Dispatchers.IO) {
                         val result = FlagsWriter.apply(json)
                         withContext(Dispatchers.Main) {
                             statusMsg = when {
-                                result.error != null -> "✗ ${result.error}"
-                                result.written && result.restarted -> "✓ Применено. Roblox перезапущен."
-                                result.written -> "✓ Записано, но Roblox не перезапущен (установлен?)."
-                                else -> "✗ Не удалось записать. Нужны root/Shizuku."
+                                result.error != null -> stringResource(R.string.status_error, result.error)
+                                result.written && result.restarted -> stringResource(R.string.status_applied_restarted)
+                                result.written -> stringResource(R.string.status_applied_not_restarted)
+                                else -> stringResource(R.string.status_failed_write)
                             }
                             applying = false
                         }
@@ -325,17 +325,17 @@ fun FlagsScreen() {
                 enabled = !applying,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (applying) "Применяю…" else "Применить и перезапустить Roblox")
+                Text(if (applying) stringResource(R.string.applying) else stringResource(R.string.apply_restart))
             }
 
             OutlinedButton(
                 onClick = {
                     json = ""
-                    statusMsg = "Поле ввода очищено"
+                    statusMsg = stringResource(R.string.status_cleared)
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Очистить поле ввода")
+                Text(stringResource(R.string.clear_input))
             }
 
             if (statusMsg != null) {
@@ -347,14 +347,13 @@ fun FlagsScreen() {
             }
 
             Text(
-                text = "Файл: /data/local/tmp/ClientAppSettings.json. " +
-                    "Roblox чтит только allowlist флагов; ToS — серая зона.",
+                text = stringResource(R.string.footer_info),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
-                text = "Автор: Kiberbunny · $REPO_URL",
+                text = stringResource(R.string.footer_author, REPO_URL),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
