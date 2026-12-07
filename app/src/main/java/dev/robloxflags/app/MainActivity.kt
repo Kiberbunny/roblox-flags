@@ -92,6 +92,38 @@ class MainActivity : ComponentActivity() {
 fun FlagsScreen() {
     val context = LocalContext.current
 
+    // String resources (must be called in composable context)
+    val appName = stringResource(R.string.app_name)
+    val rootTitle = stringResource(R.string.root_title)
+    val rootAvailable = stringResource(R.string.root_available)
+    val rootUnavailable = stringResource(R.string.root_unavailable)
+    val rootRequest = stringResource(R.string.root_request)
+    val shizukuTitle = stringResource(R.string.shizuku_title)
+    val shizukuReady = stringResource(R.string.shizuku_ready)
+    val shizukuNotReady = stringResource(R.string.shizuku_not_ready)
+    val shizukuRequest = stringResource(R.string.shizuku_request)
+    val shizukuTranssionWarning = stringResource(R.string.shizuku_transsion_warning)
+    val shizukuPreV11 = stringResource(R.string.shizuku_pre_v11)
+    val shizukuUnavailableFmt = stringResource(R.string.shizuku_unavailable)
+    val presetsTitle = stringResource(R.string.presets_title)
+    val myPresetsTitle = stringResource(R.string.my_presets_title)
+    val presetSelectedFmt = stringResource(R.string.preset_selected)
+    val presetSavedFmt = stringResource(R.string.preset_saved)
+    val jsonLabel = stringResource(R.string.json_label)
+    val presetNameLabel = stringResource(R.string.preset_name_label)
+    val savePreset = stringResource(R.string.save_preset)
+    val applyRestart = stringResource(R.string.apply_restart)
+    val applyingStr = stringResource(R.string.applying)
+    val clearInput = stringResource(R.string.clear_input)
+    val statusAppliedRestarted = stringResource(R.string.status_applied_restarted)
+    val statusAppliedNotRestarted = stringResource(R.string.status_applied_not_restarted)
+    val statusFailedWrite = stringResource(R.string.status_failed_write)
+    val statusErrorFmt = stringResource(R.string.status_error)
+    val statusCleared = stringResource(R.string.status_cleared)
+    val footerInfo = stringResource(R.string.footer_info)
+    val footerAuthorFmt = stringResource(R.string.footer_author)
+    val confirmDelete = stringResource(R.string.confirm_delete)
+
     var rootReady by remember { mutableStateOf(false) }
     var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
@@ -112,14 +144,14 @@ fun FlagsScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
+                title = { Text(appName, fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
                     }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_github),
-                            contentDescription = stringResource(R.string.app_name),
+                            contentDescription = appName,
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -138,10 +170,10 @@ fun FlagsScreen() {
             // Root
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.root_title), style = MaterialTheme.typography.titleMedium)
+                    Text(rootTitle, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        if (rootReady) stringResource(R.string.root_available) else stringResource(R.string.root_unavailable),
+                        if (rootReady) rootAvailable else rootUnavailable,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(8.dp))
@@ -152,24 +184,23 @@ fun FlagsScreen() {
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.root_request)) }
+                    ) { Text(rootRequest) }
                 }
             }
 
             // Shizuku
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.shizuku_title), style = MaterialTheme.typography.titleMedium)
+                    Text(shizukuTitle, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        if (ShizukuState.ready) stringResource(R.string.shizuku_ready)
-                        else stringResource(R.string.shizuku_not_ready),
+                        if (ShizukuState.ready) shizukuReady else shizukuNotReady,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     if (isTranssion && !ShizukuState.ready) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            stringResource(R.string.shizuku_transsion_warning),
+                            shizukuTranssionWarning,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -180,17 +211,17 @@ fun FlagsScreen() {
                             try {
                                 if (!Shizuku.isPreV11()) {
                                     Shizuku.requestPermission(PERMISSION_REQUEST)
-                                    statusMsg = stringResource(R.string.shizuku_not_ready)
+                                    statusMsg = shizukuNotReady
                                 } else {
-                                    statusMsg = stringResource(R.string.shizuku_pre_v11)
+                                    statusMsg = shizukuPreV11
                                 }
                             } catch (e: Exception) {
-                                statusMsg = stringResource(R.string.shizuku_unavailable, e.message ?: "сервис не запущен")
+                                statusMsg = shizukuUnavailableFmt.replace("%s", e.message ?: "сервис не запущен")
                             }
                         },
                         enabled = !ShizukuState.ready,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.shizuku_request)) }
+                    ) { Text(shizukuRequest) }
                 }
             }
 
@@ -203,7 +234,7 @@ fun FlagsScreen() {
                             .fillMaxWidth()
                             .clickable { presetsOpen = !presetsOpen }
                     ) {
-                        Text(stringResource(R.string.presets_title), style = MaterialTheme.typography.titleMedium)
+                        Text(presetsTitle, style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.weight(1f))
                         Text(if (presetsOpen) "▲" else "▼", style = MaterialTheme.typography.titleMedium)
                     }
@@ -214,7 +245,7 @@ fun FlagsScreen() {
                                 OutlinedButton(
                                     onClick = {
                                         json = presetJson
-                                        statusMsg = stringResource(R.string.preset_selected, name)
+                                        statusMsg = presetSelectedFmt.replace("%s", name)
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) { Text(name) }
@@ -235,7 +266,7 @@ fun FlagsScreen() {
                                 .fillMaxWidth()
                                 .clickable { myPresetsOpen = !myPresetsOpen }
                         ) {
-                            Text(stringResource(R.string.my_presets_title), style = MaterialTheme.typography.titleMedium)
+                            Text(myPresetsTitle, style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.weight(1f))
                             Text(if (myPresetsOpen) "▲" else "▼", style = MaterialTheme.typography.titleMedium)
                         }
@@ -250,7 +281,7 @@ fun FlagsScreen() {
                                         OutlinedButton(
                                             onClick = {
                                                 json = presetJson
-                                                statusMsg = stringResource(R.string.preset_selected, name)
+                                                statusMsg = presetSelectedFmt.replace("%s", name)
                                             },
                                             modifier = Modifier.weight(1f)
                                         ) { Text(name) }
@@ -260,7 +291,7 @@ fun FlagsScreen() {
                                                 FlagPrefs.remove(context, name)
                                                 savedPresets = FlagPrefs.load(context)
                                             }
-                                        ) { Text(stringResource(R.string.confirm_delete)) }
+                                        ) { Text(confirmDelete) }
                                     }
                                     Spacer(Modifier.height(6.dp))
                                 }
@@ -274,7 +305,7 @@ fun FlagsScreen() {
             OutlinedTextField(
                 value = json,
                 onValueChange = { json = it },
-                label = { Text(stringResource(R.string.json_label)) },
+                label = { Text(jsonLabel) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
@@ -288,7 +319,7 @@ fun FlagsScreen() {
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
-                    label = { Text(stringResource(R.string.preset_name_label)) },
+                    label = { Text(presetNameLabel) },
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -297,26 +328,26 @@ fun FlagsScreen() {
                         if (newName.isNotBlank()) {
                             FlagPrefs.save(context, newName.trim(), json)
                             savedPresets = FlagPrefs.load(context)
-                            statusMsg = stringResource(R.string.preset_saved, newName.trim())
+                            statusMsg = presetSavedFmt.replace("%s", newName.trim())
                             newName = ""
                         }
                     }
-                ) { Text(stringResource(R.string.save_preset)) }
+                ) { Text(savePreset) }
             }
 
             Button(
                 onClick = {
                     if (applying) return@Button
                     applying = true
-                    statusMsg = stringResource(R.string.applying)
+                    statusMsg = applyingStr
                     scope.launch(Dispatchers.IO) {
                         val result = FlagsWriter.apply(json)
                         withContext(Dispatchers.Main) {
                             statusMsg = when {
-                                result.error != null -> stringResource(R.string.status_error, result.error)
-                                result.written && result.restarted -> stringResource(R.string.status_applied_restarted)
-                                result.written -> stringResource(R.string.status_applied_not_restarted)
-                                else -> stringResource(R.string.status_failed_write)
+                                result.error != null -> statusErrorFmt.replace("%s", result.error)
+                                result.written && result.restarted -> statusAppliedRestarted
+                                result.written -> statusAppliedNotRestarted
+                                else -> statusFailedWrite
                             }
                             applying = false
                         }
@@ -325,17 +356,17 @@ fun FlagsScreen() {
                 enabled = !applying,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (applying) stringResource(R.string.applying) else stringResource(R.string.apply_restart))
+                Text(if (applying) applyingStr else applyRestart)
             }
 
             OutlinedButton(
                 onClick = {
                     json = ""
-                    statusMsg = stringResource(R.string.status_cleared)
+                    statusMsg = statusCleared
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.clear_input))
+                Text(clearInput)
             }
 
             if (statusMsg != null) {
@@ -347,13 +378,13 @@ fun FlagsScreen() {
             }
 
             Text(
-                text = stringResource(R.string.footer_info),
+                text = footerInfo,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
-                text = stringResource(R.string.footer_author, REPO_URL),
+                text = footerAuthorFmt.replace("%s", REPO_URL),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
