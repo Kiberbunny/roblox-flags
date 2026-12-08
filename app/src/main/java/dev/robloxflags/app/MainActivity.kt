@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Divider
@@ -175,39 +176,45 @@ fun ExportDialog(
     val allPresets = (flagsWriterPresets.map { it.first } + savedPresets.map { it.first }).distinct()
     if (allPresets.isEmpty()) return
 
-    AlertDialog(
-        onDismiss,  // onDismissRequest
-        @Composable { },  // confirmButton
-        Modifier,   // modifier
-        { Text(stringResource(android.R.string.cancel)) },  // dismissButton
-        null,       // icon
-        { Text(stringResource(R.string.dialog_export_title)) },  // title
-        { Text(stringResource(R.string.dialog_export_select)) },  // text
-        AlertDialogDefaults.shape,
-        AlertDialogDefaults.containerColor,
-        AlertDialogDefaults.iconContentColor,
-        AlertDialogDefaults.titleContentColor,
-        AlertDialogDefaults.textContentColor,
-        AlertDialogDefaults.TonalElevation,
-        androidx.compose.ui.window.DialogProperties()  // properties
-    ) {
-        Column {
-            allPresets.forEach { name ->
-                val presetJson = flagsWriterPresets.find { it.first == name }?.second
-                    ?: savedPresets.find { it.first == name }?.second
-                    ?: ""
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .clickable {
-                            onExport(name, presetJson)
-                            onDismiss()
-                        }
-                )
-                Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+    BasicAlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier,
+        properties = androidx.compose.ui.window.DialogProperties(),
+        content = {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(stringResource(R.string.dialog_export_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.dialog_export_select), style = MaterialTheme.typography.bodyMedium)
+                Divider(modifier = Modifier.fillMaxWidth())
+                Column {
+                    allPresets.forEach { name ->
+                        val presetJson = flagsWriterPresets.find { it.first == name }?.second
+                            ?: savedPresets.find { it.first == name }?.second
+                            ?: ""
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .clickable {
+                                    onExport(name, presetJson)
+                                    onDismiss()
+                                }
+                        )
+                        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                }
             }
         }
     }
@@ -220,22 +227,49 @@ fun PresetMenuDialog(
     onImportClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismiss,  // onDismissRequest
-        @Composable { Button(onClick = { onDismiss(); onExportClick() }) { Text(stringResource(R.string.dialog_export)) } },  // confirmButton
-        Modifier,   // modifier
-        @Composable { Button(onClick = { onDismiss(); onImportClick() }) { Text(stringResource(R.string.dialog_import)) } },  // dismissButton
-        null,       // icon
-        { Text(stringResource(R.string.menu_presets)) },  // title
-        { Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) },  // text
-        AlertDialogDefaults.shape,
-        AlertDialogDefaults.containerColor,
-        AlertDialogDefaults.iconContentColor,
-        AlertDialogDefaults.titleContentColor,
-        AlertDialogDefaults.textContentColor,
-        AlertDialogDefaults.TonalElevation,
-        androidx.compose.ui.window.DialogProperties()  // properties
+    BasicAlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier,
+        properties = androidx.compose.ui.window.DialogProperties(),
+        content = {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(stringResource(R.string.menu_presets), style = MaterialTheme.typography.titleMedium)
+                Text("Choose action", style = MaterialTheme.typography.bodyMedium)
+                Divider(modifier = Modifier.fillMaxWidth())
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TextButton(onClick = { onDismiss(); onExportClick() }) {
+                        Text(stringResource(R.string.dialog_export))
+                    }
+                    TextButton(onClick = { onDismiss(); onImportClick() }) {
+                        Text(stringResource(R.string.dialog_import))
+                    }
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                }
+            }
+        }
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TextButton(
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    androidx.compose.material3.TextButton(
+        onClick = onClick,
+        modifier = Modifier.padding(16.dp)
+    ) {
+        content()
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
