@@ -212,20 +212,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -418,40 +421,49 @@ fun ExportDialog(
         modifier = Modifier,
         properties = androidx.compose.ui.window.DialogProperties(),
         content = {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Surface(
+                modifier = Modifier.padding(24.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp
             ) {
-                Text(stringResource(R.string.dialog_export_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.dialog_export_select), style = MaterialTheme.typography.bodyMedium)
-                Divider(modifier = Modifier.fillMaxWidth())
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                        .verticalScroll(rememberScrollState())
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    userPresets.forEach { name ->
-                        val presetJson = savedPresets.find { it.first == name }?.second ?: ""
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                                .clickable {
-                                    onExport(name, presetJson)
-                                    onDismiss()
-                                }
-                        )
-                        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                    Text(stringResource(R.string.dialog_export_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.dialog_export_select), style = MaterialTheme.typography.bodyMedium)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        userPresets.forEach { name ->
+                            val presetJson = savedPresets.find { it.first == name }?.second ?: ""
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                                    .clickable {
+                                        onExport(name, presetJson)
+                                        onDismiss()
+                                    }
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        }
                     }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    DialogButton(onClick = onDismiss, text = stringResource(android.R.string.cancel))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onDismiss) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    }
                 }
             }
         }
@@ -470,43 +482,46 @@ fun PresetMenuDialog(
         modifier = Modifier,
         properties = androidx.compose.ui.window.DialogProperties(),
         content = {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Surface(
+                modifier = Modifier.padding(24.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp
             ) {
-                Text(stringResource(R.string.menu_presets), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.dialog_choose_action), style = MaterialTheme.typography.bodyMedium)
-                Divider(modifier = Modifier.fillMaxWidth())
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    DialogButton(onClick = { onDismiss(); onExportClick() }, text = stringResource(R.string.dialog_export))
-                    DialogButton(onClick = { onDismiss(); onImportClick() }, text = stringResource(R.string.dialog_import))
-                    DialogButton(onClick = onDismiss, text = stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.menu_presets), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.dialog_choose_action), style = MaterialTheme.typography.bodyMedium)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { onDismiss(); onExportClick() },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.dialog_export)) }
+                        Button(
+                            onClick = { onDismiss(); onImportClick() },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.dialog_import)) }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onDismiss) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    }
                 }
             }
         }
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DialogButton(
-    onClick: () -> Unit,
-    text: String
-) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.padding(16.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    ) {
-        Text(text)
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -526,10 +541,8 @@ fun FlagsScreen(
     val shizukuReady = stringResource(R.string.shizuku_ready)
     val shizukuNotReady = stringResource(R.string.shizuku_not_ready)
     val shizukuRequest = stringResource(R.string.shizuku_request)
-    val shizukuTranssionWarning = stringResource(R.string.shizuku_transsion_warning)
     val shizukuPreV11 = stringResource(R.string.shizuku_pre_v11)
     val shizukuUnavailableFmt = stringResource(R.string.shizuku_unavailable)
-    val shizukuDevHint = stringResource(R.string.shizuku_dev_hint)
     val presetsTitle = stringResource(R.string.presets_title)
     val myPresetsTitle = stringResource(R.string.my_presets_title)
     val presetSelectedFmt = stringResource(R.string.preset_selected)
@@ -553,7 +566,8 @@ fun FlagsScreen(
     var rootReady by remember { mutableStateOf(false) }
     var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
-    var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
+    // Реактивное чтение пресетов через FlagPrefs.revision — обновляется автоматически после save/remove/import
+    val savedPresets = remember(FlagPrefs.revision) { FlagPrefs.load(context) }
     var presetsOpen by remember { mutableStateOf(false) }
     var myPresetsOpen by remember { mutableStateOf(false) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
@@ -646,24 +660,6 @@ fun FlagsScreen(
                             if (ShizukuState.ready) shizukuReady else shizukuNotReady,
                             style = MaterialTheme.typography.bodySmall
                         )
-                        if (isTranssion && !ShizukuState.ready) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                shizukuTranssionWarning,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                        // Dev hint for Shizuku (only when not ready, smaller font)
-                        if (!ShizukuState.ready) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                shizukuDevHint,
-                                fontSize = 11.sp,
-                                lineHeight = 14.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                            )
-                        }
                         Spacer(Modifier.height(6.dp))
                         OutlinedButton(
                             onClick = {
@@ -749,7 +745,6 @@ fun FlagsScreen(
                                         OutlinedButton(
                                             onClick = {
                                                 FlagPrefs.remove(context, name)
-                                                savedPresets = FlagPrefs.load(context)
                                             }
                                         ) { Text(confirmDelete) }
                                     }
@@ -787,7 +782,6 @@ fun FlagsScreen(
                     onClick = {
                         if (newName.isNotBlank()) {
                             FlagPrefs.save(context, newName.trim(), json)
-                            savedPresets = FlagPrefs.load(context)
                             statusMsg = presetSavedFmt.replace("%s", newName.trim())
                             newName = ""
                         }
@@ -940,6 +934,12 @@ object FlagsWriter {
         return ApplyResult(true, restartOk, null)
     }
 
+    data class ApplyResult(
+        val written: Boolean,
+        val restarted: Boolean,
+        val error: String?
+    )
+
     /** Сброс в сток — удаляет файл настроек и перезапускает Roblox. */
     fun reset(): ApplyResult {
         val write = "rm -f $SETTINGS_FILE"
@@ -950,18 +950,15 @@ object FlagsWriter {
         val restartOk = PrivilegedShell.run("am force-stop $ROBLOX_PACKAGE").ok
         return ApplyResult(true, restartOk, null)
     }
-
-    data class ApplyResult(
-        val written: Boolean,
-        val restarted: Boolean,
-        val error: String?
-    )
 }
 
 === FILE: app/src/main/java/dev/robloxflags/app/FlagPrefs.kt ===
 package dev.robloxflags.app
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -972,6 +969,10 @@ object FlagPrefs {
 
     private const val PREFS = "flag_presets"
     private const val KEY_LIST = "list"
+
+    // Реактивный счётчик изменений — увеличивается при save/remove
+    var revision by mutableIntStateOf(0)
+        private set
 
     fun load(context: Context): List<Pair<String, String>> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -990,10 +991,12 @@ object FlagPrefs {
     fun save(context: Context, name: String, json: String) {
         val list = load(context).filterNot { it.first == name } + (name to json)
         store(context, list)
+        revision++
     }
 
     fun remove(context: Context, name: String) {
         store(context, load(context).filterNot { it.first == name })
+        revision++
     }
 
     private fun store(context: Context, list: List<Pair<String, String>>) {
@@ -1266,10 +1269,8 @@ fun AppTheme(
     <string name="shizuku_ready">Permission granted ✓</string>
     <string name="shizuku_not_ready">No permission. Confirm in Shizuku.</string>
     <string name="shizuku_request">Request Permission</string>
-    <string name="shizuku_transsion_warning">⚠ On Tecno/Infinix/Itel Shizuku may kill the app. Use ADB: adb shell sh /sdcard/Android/data/mo.shizuku.privileged.api/start.sh</string>
     <string name="shizuku_pre_v11">Shizuku: requires Android 11+ or root.</string>
     <string name="shizuku_unavailable">Shizuku unavailable: %s</string>
-    <string name="shizuku_dev_hint">No popup? Enable in Developer Options: \'Disable permission monitoring\' on Tecno/Infinix, or \'USB debugging (Security settings)\' on Xiaomi</string>
 
     <!-- Presets -->
     <string name="presets_title">Presets</string>
@@ -1338,10 +1339,8 @@ fun AppTheme(
     <string name="shizuku_ready">Разрешение есть ✓</string>
     <string name="shizuku_not_ready">Нет разрешения. Подтверди в Shizuku.</string>
     <string name="shizuku_request">Запросить разрешение</string>
-    <string name="shizuku_transsion_warning">⚠ На Tecno/Infinix/Itel Shizuku может убить приложение. Используй ADB: adb shell sh /sdcard/Android/data/mo.shizuku.privileged.api/start.sh</string>
     <string name="shizuku_pre_v11">Shizuku: нужен Android 11+ или рут.</string>
     <string name="shizuku_unavailable">Shizuku недоступен: %s</string>
-    <string name="shizuku_dev_hint">Не всплывает окно? Включи в меню разработчика: на Tecno/Infinix — «Отключение контроля разрешений», на Xiaomi — «Отладку по USB (Настройки безопасности)»</string>
 
     <!-- Presets -->
     <string name="presets_title">Пресеты</string>

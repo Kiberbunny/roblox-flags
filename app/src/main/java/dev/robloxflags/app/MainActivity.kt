@@ -43,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PaddingValues
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,6 +62,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -645,15 +647,17 @@ fun FlagsScreen(
             // Очистить поле + Сбросить в сток — в одну строку
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedButton(
                     onClick = {
                         json = ""
                         statusMsg = statusCleared
                     },
-                    modifier = Modifier.weight(1f)
-                ) { Text(clearInput) }
+                    modifier = Modifier.weight(1f).height(44.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) { Text(clearInput, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
                 OutlinedButton(
                     onClick = {
                         scope.launch(Dispatchers.IO) {
@@ -668,8 +672,9 @@ fun FlagsScreen(
                             }
                         }
                     },
-                    modifier = Modifier.weight(1f)
-                ) { Text(resetToStock) }
+                    modifier = Modifier.weight(1f).height(44.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) { Text(resetToStock, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
             }
 
             if (statusMsg != null) {

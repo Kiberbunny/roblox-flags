@@ -10,7 +10,7 @@
     <!-- Shizuku -->
     <string name="shizuku_title">Shizuku</string>
     <string name="shizuku_ready">Permission granted ✓</string>
-    <string name="shizuku_not_ready">No permission. Confirm in Shizuku.</string>
+    <string name="shizuku_not_ready">No permission.</string>
     <string name="shizuku_request">Request Permission</string>
     <string name="shizuku_pre_v11">Shizuku: requires Android 11+ or root.</string>
     <string name="shizuku_unavailable">Shizuku unavailable: %s</string>

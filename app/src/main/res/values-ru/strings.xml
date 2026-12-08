@@ -10,7 +10,7 @@
     <!-- Shizuku -->
     <string name="shizuku_title">Shizuku</string>
     <string name="shizuku_ready">Разрешение есть ✓</string>
-    <string name="shizuku_not_ready">Нет разрешения. Подтверди в Shizuku.</string>
+    <string name="shizuku_not_ready">Нет разрешения.</string>
     <string name="shizuku_request">Запросить разрешение</string>
     <string name="shizuku_pre_v11">Shizuku: нужен Android 11+ или рут.</string>
     <string name="shizuku_unavailable">Shizuku недоступен: %s</string>
@@ -46,8 +46,8 @@
     <string name="save_preset">Сохранить</string>
     <string name="apply_restart">Применить и перезапустить Roblox</string>
     <string name="applying">Применяю…</string>
-    <string name="clear_input">Очистить поле ввода</string>
-    <string name="reset_to_stock">Сбросить в сток</string>
+    <string name="clear_input">Очистить поле</string>
+    <string name="reset_to_stock">Сбросить в сток Roblox</string>
 
     <!-- Status Messages -->
     <string name="status_applied_restarted">✓ Применено. Roblox перезапущен.</string>
