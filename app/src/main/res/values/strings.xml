@@ -15,6 +15,7 @@
     <string name="shizuku_transsion_warning">⚠ On Tecno/Infinix/Itel Shizuku may kill the app. Use ADB: adb shell sh /sdcard/Android/data/mo.shizuku.privileged.api/start.sh</string>
     <string name="shizuku_pre_v11">Shizuku: requires Android 11+ or root.</string>
     <string name="shizuku_unavailable">Shizuku unavailable: %s</string>
+    <string name="shizuku_dev_hint">No popup? Enable in Developer Options: \'Disable permission monitoring\' on Tecno/Infinix, or \'USB debugging (Security settings)\' on Xiaomi</string>
 
     <!-- Presets -->
     <string name="presets_title">Presets</string>
@@ -34,6 +35,7 @@
     <string name="dialog_export_title">Export Preset</string>
     <string name="dialog_export_select">Select preset to export</string>
     <string name="dialog_import_title">Import Presets</string>
+    <string name="dialog_choose_action">Choose action</string>
     <string name="toast_export_success">Exported to %s</string>
     <string name="toast_export_failed">Export failed: %s</string>
     <string name="toast_import_success">Imported %d preset(s)</string>
@@ -60,7 +62,7 @@
     <string name="footer_author">Author: Kiberbunny · %s</string>
 
     <!-- Telegram -->
-    <string name="telegram_desc">Telegram — идеи и баг-репорты</string>
+    <string name="telegram_desc">Telegram — ideas &amp; bug reports</string>
 
     <!-- Dialog -->
     <string name="confirm_delete">Delete</string>

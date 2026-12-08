@@ -94,7 +94,7 @@ RBFlags пишет `/data/local/tmp/ClientAppSettings.json` — файл, кот
 
 ## 💬 Сообщество и предложения
 
-- **Telegram**: [@t.me](https://t.me) — идеи, баг-репорты, обсуждение флагов
+- **Telegram**: [@QRCor](https://t.me/QRCor) — идеи, баг-репорты, обсуждение флагов
 - **Issues**: [GitHub Issues](https://github.com/Kiberbunny/roblox-flags/issues) — баги и фичи
 
 ---

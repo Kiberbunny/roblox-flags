@@ -69,7 +69,7 @@ import rikka.shizuku.Shizuku
 
 private const val PERMISSION_REQUEST = 1001
 private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
-private const val TELEGRAM_URL = "https://t.me"
+private const val TELEGRAM_URL = "https://t.me/QRCor"
 
 class MainActivity : ComponentActivity() {
 
@@ -269,7 +269,7 @@ fun PresetMenuDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(stringResource(R.string.menu_presets), style = MaterialTheme.typography.titleMedium)
-                Text("Choose action", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.dialog_choose_action), style = MaterialTheme.typography.bodyMedium)
                 Divider(modifier = Modifier.fillMaxWidth())
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -323,6 +323,7 @@ fun FlagsScreen(
     val shizukuTranssionWarning = stringResource(R.string.shizuku_transsion_warning)
     val shizukuPreV11 = stringResource(R.string.shizuku_pre_v11)
     val shizukuUnavailableFmt = stringResource(R.string.shizuku_unavailable)
+    val shizukuDevHint = stringResource(R.string.shizuku_dev_hint)
     val presetsTitle = stringResource(R.string.presets_title)
     val myPresetsTitle = stringResource(R.string.my_presets_title)
     val presetSelectedFmt = stringResource(R.string.preset_selected)
@@ -399,71 +400,84 @@ fun FlagsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Root
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(rootTitle, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        if (rootReady) rootAvailable else rootUnavailable,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                rootReady = withContext(Dispatchers.IO) { RootSupport.request() }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text(rootRequest) }
-                }
-            }
-
-            // Shizuku
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(shizukuTitle, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        if (ShizukuState.ready) shizukuReady else shizukuNotReady,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    if (isTranssion && !ShizukuState.ready) {
-                        Spacer(Modifier.height(8.dp))
+            // Root + Shizuku в одну строку
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Root Card
+                Card(Modifier.weight(1f)) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text(rootTitle, style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.height(2.dp))
                         Text(
-                            shizukuTranssionWarning,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
+                            if (rootReady) rootAvailable else rootUnavailable,
+                            style = MaterialTheme.typography.bodySmall
                         )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = {
-                            try {
-                                if (!Shizuku.isPreV11()) {
-                                    Shizuku.requestPermission(PERMISSION_REQUEST)
-                                    statusMsg = shizukuNotReady
-                                } else {
-                                    statusMsg = shizukuPreV11
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedButton(
+                            onClick = {
+                                scope.launch {
+                                    rootReady = withContext(Dispatchers.IO) { RootSupport.request() }
                                 }
-                            } catch (e: Exception) {
-                                statusMsg = shizukuUnavailableFmt.replace("%s", e.message ?: "сервис не запущен")
-                            }
-                        },
-                        enabled = !ShizukuState.ready,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text(shizukuRequest) }
+                            },
+                            modifier = Modifier.fillMaxWidth().height(36.dp)
+                        ) { Text(rootRequest) }
+                    }
+                }
+                // Shizuku Card
+                Card(Modifier.weight(1f)) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text(shizukuTitle, style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            if (ShizukuState.ready) shizukuReady else shizukuNotReady,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        if (isTranssion && !ShizukuState.ready) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                shizukuTranssionWarning,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        // Dev hint for Shizuku (always visible when not ready)
+                        if (!ShizukuState.ready) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                shizukuDevHint,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedButton(
+                            onClick = {
+                                try {
+                                    if (!Shizuku.isPreV11()) {
+                                        Shizuku.requestPermission(PERMISSION_REQUEST)
+                                        statusMsg = shizukuNotReady
+                                    } else {
+                                        statusMsg = shizukuPreV11
+                                    }
+                                } catch (e: Exception) {
+                                    statusMsg = shizukuUnavailableFmt.replace("%s", e.message ?: "сервис не запущен")
+                                }
+                            },
+                            enabled = !ShizukuState.ready,
+                            modifier = Modifier.fillMaxWidth().height(36.dp)
+                        ) { Text(shizukuRequest) }
+                    }
                 }
             }
 
-            // Пресеты встроенные (шторка, по умолчанию закрыта)
+            // Пресеты встроенные (шторка)
             Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(12.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -476,7 +490,7 @@ fun FlagsScreen(
                     }
                     AnimatedVisibility(visible = presetsOpen) {
                         Column {
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(6.dp))
                             FlagsWriter.PRESETS.forEach { (name, presetJson) ->
                                 OutlinedButton(
                                     onClick = {
@@ -485,7 +499,7 @@ fun FlagsScreen(
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) { Text(name) }
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(Modifier.height(4.dp))
                             }
                         }
                     }
@@ -495,7 +509,7 @@ fun FlagsScreen(
             // Мои пресеты
             if (savedPresets.isNotEmpty()) {
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
+                    Column(Modifier.padding(12.dp)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -508,7 +522,7 @@ fun FlagsScreen(
                         }
                         AnimatedVisibility(visible = myPresetsOpen) {
                             Column {
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(6.dp))
                                 savedPresets.forEach { (name, presetJson) ->
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -529,7 +543,7 @@ fun FlagsScreen(
                                             }
                                         ) { Text(confirmDelete) }
                                     }
-                                    Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(4.dp))
                                 }
                             }
                         }
@@ -537,14 +551,15 @@ fun FlagsScreen(
                 }
             }
 
-            // JSON
+            // JSON поле — гибкая высота
             OutlinedTextField(
                 value = json,
                 onValueChange = { json = it },
                 label = { Text(jsonLabel) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
+                    .weight(1f)
+                    .heightIn(min = 100.dp)
             )
 
             // Сохранить текущий
@@ -571,6 +586,7 @@ fun FlagsScreen(
                 ) { Text(savePreset) }
             }
 
+            // Применить — фиксированная высота 48.dp
             Button(
                 onClick = {
                     if (applying) return@Button
@@ -590,7 +606,7 @@ fun FlagsScreen(
                     }
                 },
                 enabled = !applying,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().height(48.dp)
             ) {
                 Text(if (applying) applyingStr else applyRestart)
             }
