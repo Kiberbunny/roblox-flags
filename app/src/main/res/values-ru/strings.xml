@@ -49,6 +49,7 @@
     <string name="apply_restart">Применить и перезапустить Roblox</string>
     <string name="applying">Применяю…</string>
     <string name="clear_input">Очистить поле ввода</string>
+    <string name="reset_to_stock">Сбросить в сток</string>
 
     <!-- Status Messages -->
     <string name="status_applied_restarted">✓ Применено. Roblox перезапущен.</string>

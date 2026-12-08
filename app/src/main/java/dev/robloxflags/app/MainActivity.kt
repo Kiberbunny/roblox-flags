@@ -89,7 +89,11 @@ class MainActivity : ComponentActivity() {
 
     // File picker for export destination
     private val exportDestinationLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        uri?.let { writeExportToUri(it, pendingExportName!!, pendingExportJson!!) }
+        uri?.let {
+            if (pendingExportName != null && pendingExportJson != null) {
+                writeExportToUri(it, pendingExportName!!, pendingExportJson!!)
+            }
+        }
     }
 
     // Pending export data
@@ -98,6 +102,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Shizuku binder listeners for auto-refresh on service start/stop
+        Shizuku.addBinderReceivedListenerSticky { ShizukuState.markReady(true) }
+        Shizuku.addBinderDeadListener { ShizukuState.markReady(false) }
+        
         ShizukuState.refresh()
         setContent {
             AppTheme {
@@ -124,7 +133,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        // Remove Shizuku binder listeners to avoid leaks
+        try {
+            Shizuku.removeBinderReceivedListener { ShizukuState.markReady(true) }
+            Shizuku.removeBinderDeadListener { ShizukuState.markReady(false) }
+        } catch (e: Exception) {
+            // ignore
+        }
+    }
+
     private fun requestExportDestination(presetName: String, presetJson: String) {
+        pendingExportName = presetName
+        pendingExportJson = presetJson
         val fileName = "rbflags_${presetName.replace(" ", "_").lowercase()}.json"
         exportDestinationLauncher.launch(fileName)
     }
@@ -335,6 +357,7 @@ fun FlagsScreen(
     val applyRestart = stringResource(R.string.apply_restart)
     val applyingStr = stringResource(R.string.applying)
     val clearInput = stringResource(R.string.clear_input)
+    val resetToStock = stringResource(R.string.reset_to_stock)
     val statusAppliedRestarted = stringResource(R.string.status_applied_restarted)
     val statusAppliedNotRestarted = stringResource(R.string.status_applied_not_restarted)
     val statusFailedWrite = stringResource(R.string.status_failed_write)
@@ -401,7 +424,9 @@ fun FlagsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+                .imePadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Root + Shizuku в одну строку
@@ -446,12 +471,13 @@ fun FlagsScreen(
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
-                        // Dev hint for Shizuku (always visible when not ready)
+                        // Dev hint for Shizuku (only when not ready, smaller font)
                         if (!ShizukuState.ready) {
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 shizukuDevHint,
-                                style = MaterialTheme.typography.bodySmall,
+                                fontSize = 11.sp,
+                                lineHeight = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                             )
                         }
@@ -552,15 +578,14 @@ fun FlagsScreen(
                 }
             }
 
-            // JSON поле — гибкая высота
+            // JSON поле — фиксированная комфортная высота
             OutlinedTextField(
                 value = json,
                 onValueChange = { json = it },
                 label = { Text(jsonLabel) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .heightIn(min = 100.dp)
+                    .height(150.dp)
             )
 
             // Сохранить текущий
@@ -612,14 +637,34 @@ fun FlagsScreen(
                 Text(if (applying) applyingStr else applyRestart)
             }
 
-            OutlinedButton(
-                onClick = {
-                    json = ""
-                    statusMsg = statusCleared
-                },
-                modifier = Modifier.fillMaxWidth()
+            // Очистить поле + Сбросить в сток — в одну строку
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(clearInput)
+                OutlinedButton(
+                    onClick = {
+                        json = ""
+                        statusMsg = statusCleared
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { Text(clearInput) }
+                OutlinedButton(
+                    onClick = {
+                        scope.launch(Dispatchers.IO) {
+                            val result = FlagsWriter.reset()
+                            withContext(Dispatchers.Main) {
+                                statusMsg = when {
+                                    result.error != null -> statusErrorFmt.replace("%s", result.error)
+                                    result.written && result.restarted -> statusAppliedRestarted
+                                    result.written -> statusAppliedNotRestarted
+                                    else -> statusFailedWrite
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { Text(resetToStock) }
             }
 
             if (statusMsg != null) {

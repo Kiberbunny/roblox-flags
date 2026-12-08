@@ -49,6 +49,7 @@
     <string name="apply_restart">Apply and Restart Roblox</string>
     <string name="applying">Applying…</string>
     <string name="clear_input">Clear Input</string>
+    <string name="reset_to_stock">Reset to Stock</string>
 
     <!-- Status Messages -->
     <string name="status_applied_restarted">✓ Applied. Roblox restarted.</string>

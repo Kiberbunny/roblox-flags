@@ -45,4 +45,15 @@ object FlagsWriter {
         val restarted: Boolean,
         val error: String?
     )
+
+    /** Сброс в сток — удаляет файл настроек и перезапускает Roblox. */
+    fun reset(): ApplyResult {
+        val write = "rm -f $SETTINGS_FILE"
+        val writeResult = PrivilegedShell.run(write)
+        if (!writeResult.ok) {
+            return ApplyResult(false, false, writeResult.error)
+        }
+        val restartOk = PrivilegedShell.run("am force-stop $ROBLOX_PACKAGE").ok
+        return ApplyResult(true, restartOk, null)
+    }
 }
