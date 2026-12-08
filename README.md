@@ -19,3 +19,14 @@ Cordial (Linux) для Android.
 ## Сборка
 
 CI собирает `apk-debug` автоматически (Actions → Build APK).
+
+## Скачать / Установка
+
+[![GitHub release](https://img.shields.io/github/v/release/Kiberbunny/roblox-flags?label=Latest%20Release&display_name=tag&include_prereleases=false)](https://github.com/Kiberbunny/roblox-flags/releases/tag/latest)
+[![Download APK](https://img.shields.io/badge/Download-app--debug.apk-green?logo=android)](https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-debug.apk)
+
+**Прямая ссылка на APK (без регистрации):**
+- Debug: `https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-debug.apk`
+- Release: `https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-release.apk`
+
+Установи APK на телефон, дай права **root (Magisk/KernelSU)** или **Shizuku**.
