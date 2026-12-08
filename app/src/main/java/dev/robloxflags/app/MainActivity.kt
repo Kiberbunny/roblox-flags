@@ -604,12 +604,9 @@ fun FlagsScreen(
         if (showPresetMenu) {
             PresetMenuDialog(
                 onExportClick = { showExportDialog = true },
-                onImportClick = onImportClick,
+                onImportClick = { importLauncher.launch(arrayOf("application/json")) },
                 onDismiss = { showPresetMenu = false }
             )
         }
     }
 }
-
-private const val PERMISSION_REQUEST = 1001
-private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
