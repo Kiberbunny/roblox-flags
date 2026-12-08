@@ -67,7 +67,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import rikka.shizuku.Shizuku
 
-// Constants must be at top for access from MainActivity class
 private const val PERMISSION_REQUEST = 1001
 private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
 
@@ -93,8 +92,7 @@ class MainActivity : ComponentActivity() {
             AppTheme {
                 FlagsScreen(
                     onExportPreset = { name, json -> exportPreset(this, name, json) },
-                    onImportClick = { importLauncher.launch(arrayOf("application/json")) },
-                    onImportComplete = { savedPresets = FlagPrefs.load(this) }
+                    onImportClick = { importLauncher.launch(arrayOf("application/json")) }
                 )
             }
         }
@@ -276,8 +274,7 @@ fun DialogButton(
 @Composable
 fun FlagsScreen(
     onExportPreset: (String, String) -> Unit,
-    onImportClick: () -> Unit,
-    onImportComplete: () -> Unit
+    onImportClick: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -327,6 +324,12 @@ fun FlagsScreen(
 
     // TECNO/Transsion: Shizuku request kills app — show adb hint
     val isTranssion = remember { Build.BRAND.lowercase() in setOf("tecno", "infinix", "itel", "transsion") }
+
+    // Import launcher - register inside composable to access savedPresets state
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { importPresetsFromUri(it) }
+        savedPresets = FlagPrefs.load(context)
+    }
 
     LaunchedEffect(Unit) {
         rootReady = withContext(Dispatchers.IO) { RootSupport.available() }
@@ -607,7 +610,7 @@ fun FlagsScreen(
         if (showPresetMenu) {
             PresetMenuDialog(
                 onExportClick = { showExportDialog = true },
-                onImportClick = onImportClick,
+                onImportClick = { importLauncher.launch(arrayOf("application/json")) },
                 onDismiss = { showPresetMenu = false }
             )
         }
