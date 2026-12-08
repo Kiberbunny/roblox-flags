@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Divider
@@ -50,6 +51,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -181,12 +183,12 @@ fun ExportDialog(
         null,       // icon
         { Text(stringResource(R.string.dialog_export_title)) },  // title
         { Text(stringResource(R.string.dialog_export_select)) },  // text
-        androidx.compose.material3.AlertDialogDefaults.shape,
-        androidx.compose.material3.AlertDialogDefaults.containerColor,
-        androidx.compose.material3.AlertDialogDefaults.iconContentColor,
-        androidx.compose.material3.AlertDialogDefaults.titleContentColor,
-        androidx.compose.material3.AlertDialogDefaults.textContentColor,
-        androidx.compose.material3.AlertDialogDefaults.TonalElevation,
+        AlertDialogDefaults.shape,
+        AlertDialogDefaults.containerColor,
+        AlertDialogDefaults.iconContentColor,
+        AlertDialogDefaults.titleContentColor,
+        AlertDialogDefaults.textContentColor,
+        AlertDialogDefaults.TonalElevation,
         androidx.compose.ui.window.DialogProperties()  // properties
     ) {
         Column {
@@ -226,12 +228,12 @@ fun PresetMenuDialog(
         null,       // icon
         { Text(stringResource(R.string.menu_presets)) },  // title
         { Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) },  // text
-        androidx.compose.material3.AlertDialogDefaults.shape,
-        androidx.compose.material3.AlertDialogDefaults.containerColor,
-        androidx.compose.material3.AlertDialogDefaults.iconContentColor,
-        androidx.compose.material3.AlertDialogDefaults.titleContentColor,
-        androidx.compose.material3.AlertDialogDefaults.textContentColor,
-        androidx.compose.material3.AlertDialogDefaults.TonalElevation,
+        AlertDialogDefaults.shape,
+        AlertDialogDefaults.containerColor,
+        AlertDialogDefaults.iconContentColor,
+        AlertDialogDefaults.titleContentColor,
+        AlertDialogDefaults.textContentColor,
+        AlertDialogDefaults.TonalElevation,
         androidx.compose.ui.window.DialogProperties()  // properties
     )
 }
