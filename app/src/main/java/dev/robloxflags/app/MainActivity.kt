@@ -12,6 +12,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -80,7 +81,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // File picker for import
+    // File picker for import (defined at class level)
     private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { importPresetsFromUri(it) }
     }
@@ -325,7 +326,7 @@ fun FlagsScreen(
     // TECNO/Transsion: Shizuku request kills app — show adb hint
     val isTranssion = remember { Build.BRAND.lowercase() in setOf("tecno", "infinix", "itel", "transsion") }
 
-    // Import launcher - register inside composable to access savedPresets state
+    // Import launcher - using rememberLauncherForActivityResult
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { importPresetsFromUri(it) }
         savedPresets = FlagPrefs.load(context)
