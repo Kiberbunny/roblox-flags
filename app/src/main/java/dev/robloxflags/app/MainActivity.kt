@@ -124,7 +124,7 @@ class MainActivity : ComponentActivity() {
 
     private fun requestExportDestination(presetName: String, presetJson: String) {
         val fileName = "rbflags_${presetName.replace(" ", "_").lowercase()}.json"
-        exportDestinationLauncher.launch(fileName to "application/json")
+        exportDestinationLauncher.launch(Pair(fileName, "application/json"))
     }
 
     private fun writeExportToUri(uri: Uri, presetName: String, presetJson: String) {
