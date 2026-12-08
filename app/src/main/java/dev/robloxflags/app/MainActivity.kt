@@ -176,20 +176,20 @@ fun ExportDialog(
     if (allPresets.isEmpty()) return
 
     AlertDialog(
-        onDismiss,  // onDismissRequest
-        { },        // confirmButton
-        Modifier,   // modifier
-        { Text(stringResource(android.R.string.cancel)) },  // dismissButton
-        null,       // icon
-        { Text(stringResource(R.string.dialog_export_title)) },  // title
-        { Text(stringResource(R.string.dialog_export_select)) },  // text
-        AlertDialogDefaults.shape,
-        AlertDialogDefaults.containerColor,
-        AlertDialogDefaults.iconContentColor,
-        AlertDialogDefaults.titleContentColor,
-        AlertDialogDefaults.textContentColor,
-        AlertDialogDefaults.TonalElevation,
-        androidx.compose.ui.window.DialogProperties()  // properties
+        onDismissRequest = onDismiss,
+        confirmButton = { },
+        modifier = Modifier,
+        dismissButton = { Text(stringResource(android.R.string.cancel)) },
+        icon = null,
+        title = { Text(stringResource(R.string.dialog_export_title)) },
+        text = { Text(stringResource(R.string.dialog_export_select)) },
+        shape = AlertDialogDefaults.shape,
+        containerColor = AlertDialogDefaults.containerColor,
+        iconContentColor = AlertDialogDefaults.iconContentColor,
+        titleContentColor = AlertDialogDefaults.titleContentColor,
+        textContentColor = AlertDialogDefaults.textContentColor,
+        tonalElevation = AlertDialogDefaults.TonalElevation,
+        properties = androidx.compose.ui.window.DialogProperties()
     ) {
         Column {
             allPresets.forEach { name ->
@@ -221,20 +221,20 @@ fun PresetMenuDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        onDismiss,  // onDismissRequest
-        { Button(onClick = { onDismiss(); onExportClick() }) { Text(stringResource(R.string.dialog_export)) } },  // confirmButton
-        Modifier,   // modifier
-        { Button(onClick = { onDismiss(); onImportClick() }) { Text(stringResource(R.string.dialog_import)) } },  // dismissButton
-        null,       // icon
-        { Text(stringResource(R.string.menu_presets)) },  // title
-        { Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) },  // text
-        AlertDialogDefaults.shape,
-        AlertDialogDefaults.containerColor,
-        AlertDialogDefaults.iconContentColor,
-        AlertDialogDefaults.titleContentColor,
-        AlertDialogDefaults.textContentColor,
-        AlertDialogDefaults.TonalElevation,
-        androidx.compose.ui.window.DialogProperties()  // properties
+        onDismissRequest = onDismiss,
+        confirmButton = { Button(onClick = { onDismiss(); onExportClick() }) { Text(stringResource(R.string.dialog_export)) } },
+        modifier = Modifier,
+        dismissButton = { Button(onClick = { onDismiss(); onImportClick() }) { Text(stringResource(R.string.dialog_import)) } },
+        icon = null,
+        title = { Text(stringResource(R.string.menu_presets)) },
+        text = { Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) },
+        shape = AlertDialogDefaults.shape,
+        containerColor = AlertDialogDefaults.containerColor,
+        iconContentColor = AlertDialogDefaults.iconContentColor,
+        titleContentColor = AlertDialogDefaults.titleContentColor,
+        textContentColor = AlertDialogDefaults.textContentColor,
+        tonalElevation = AlertDialogDefaults.TonalElevation,
+        properties = androidx.compose.ui.window.DialogProperties()
     )
 }
 
