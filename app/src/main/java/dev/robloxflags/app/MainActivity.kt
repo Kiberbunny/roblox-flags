@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
-import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -128,7 +127,7 @@ class MainActivity : ComponentActivity() {
             resolver.insert(MediaStore.Files.getContentUri("external"), contentValues)
         } else {
             val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            resolver.insert(DocumentsContract.getDocumentUri(downloadsDir), contentValues)
+            resolver.insert(android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", downloadsDir.absolutePath), contentValues)
         }
 
         uri?.let {
@@ -557,15 +556,22 @@ fun FlagsScreen(
 
         // Export Dialog
         if (showExportDialog) {
-            ExportDialog(
-                presetNames = emptyList(), // Not used, we use the ones inside
-                onExport = { name, presetJson ->
-                    onExportPreset(name, presetJson)
-                },
-                onDismiss = { showExportDialog = false },
-                flagsWriterPresets = FlagsWriter.PRESETS,
-                savedPresets = savedPresets
-            )
+            val allPresets = (FlagsWriter.PRESETS.map { it.first } + savedPresets.map { it.first }).distinct()
+            if (allPresets.isEmpty()) {
+                LaunchedEffect(Unit) {
+                    // Will be handled by toast from activity
+                }
+            } else {
+                ExportDialog(
+                    presetNames = emptyList(),
+                    onExport = { name, presetJson ->
+                        onExportPreset(name, presetJson)
+                    },
+                    onDismiss = { showExportDialog = false },
+                    flagsWriterPresets = FlagsWriter.PRESETS,
+                    savedPresets = savedPresets
+                )
+            }
         }
 
         // Preset Menu (Export/Import)
