@@ -613,6 +613,3 @@ fun FlagsScreen(
         }
     }
 }
-
-private const val PERMISSION_REQUEST = 1001
-private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
