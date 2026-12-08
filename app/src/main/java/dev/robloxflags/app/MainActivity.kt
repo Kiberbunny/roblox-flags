@@ -80,8 +80,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // File picker for import (defined at class level, internal for composable access)
-    internal val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    // File picker for import (defined at class level)
+    private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { importPresetsFromUri(it) }
     }
 
@@ -604,7 +604,7 @@ fun FlagsScreen(
         if (showPresetMenu) {
             PresetMenuDialog(
                 onExportClick = { showExportDialog = true },
-                onImportClick = { (context as Activity).importLauncher.launch(arrayOf("application/json")) },
+                onImportClick = onImportClick,
                 onDismiss = { showPresetMenu = false }
             )
         }
