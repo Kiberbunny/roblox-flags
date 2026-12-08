@@ -80,8 +80,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // File picker for import (defined at class level)
-    private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    // File picker for import (defined at class level, internal for composable access)
+    internal val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { importPresetsFromUri(it) }
     }
 
@@ -277,7 +277,6 @@ fun FlagsScreen(
     onImportClick: () -> Unit
 ) {
     val context = LocalContext.current
-    val activity = context as Activity
 
     // String resources (must be called in composable context)
     val appName = stringResource(R.string.app_name)
