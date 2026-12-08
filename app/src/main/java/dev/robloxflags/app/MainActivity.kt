@@ -85,13 +85,27 @@ class MainActivity : ComponentActivity() {
         uri?.let { importPresetsFromUri(it) }
     }
 
+    // File picker for export destination
+    private val exportDestinationLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri?.let { pendingExportUri ->
+            pendingExportUri?.let { uri ->
+                writeExportToUri(uri, pendingExportName, pendingExportJson)
+            }
+        }
+    }
+
+    // Pending export data
+    private var pendingExportName: String? = null
+    private var pendingExportJson: String? = null
+    private var pendingExportUri: Uri? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ShizukuState.refresh()
         setContent {
             AppTheme {
                 FlagsScreen(
-                    onExportPreset = { name, json -> exportPreset(this, name, json) },
+                    onExportPreset = { name, json -> requestExportDestination(name, json) },
                     onImportClick = { importLauncher.launch(arrayOf("application/json")) }
                 )
             }
@@ -113,7 +127,27 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun requestExportDestination(presetName: String, presetJson: String) {
+        pendingExportName = presetName
+        pendingExportJson = presetJson
+        val fileName = "rbflags_${presetName.replace(" ", "_").lowercase()}.json"
+        exportDestinationLauncher.launch(arrayOf("application/json", fileName))
+    }
+
+    private fun writeExportToUri(uri: Uri, presetName: String, presetJson: String) {
+        val exportObj = JSONObject().apply {
+            put("n", presetName)
+            put("j", presetJson)
+        }
+        val exportArray = JSONArray().put(exportObj)
+
+        val resolver: ContentResolver = contentResolver
+        resolver.openOutputStream(uri).use { it?.write(exportArray.toString(2).toByteArray()) }
+        runOnUiThread { Toast.makeText(this, getString(R.string.toast_export_success, uri.lastPathSegment ?: "file"), Toast.LENGTH_SHORT).show() }
+    }
+
     private fun exportPreset(context: Context, presetName: String, presetJson: String) {
+        // Fallback for direct export (not used now, kept for compatibility)
         val exportObj = JSONObject().apply {
             put("n", presetName)
             put("j", presetJson)
@@ -192,7 +226,12 @@ fun ExportDialog(
                 Text(stringResource(R.string.dialog_export_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.dialog_export_select), style = MaterialTheme.typography.bodyMedium)
                 Divider(modifier = Modifier.fillMaxWidth())
-                Column {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
                     userPresets.forEach { name ->
                         val presetJson = savedPresets.find { it.first == name }?.second ?: ""
                         Text(
