@@ -101,7 +101,7 @@ class MainActivity : ComponentActivity() {
             AppTheme {
                 FlagsScreen(
                     onExportPreset = { name, json -> requestExportDestination(name, json) },
-                    onImportClick = { importLauncher.launch(arrayOf("application/json")) }
+                    onImportClick = { importLauncher.launch(arrayOf<String>("application/json")) }
                 )
             }
         }
