@@ -86,6 +86,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // Shizuku binder listeners for auto-refresh on service start/stop
+    private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
+        ShizukuState.refresh()
+    }
+
+    private val binderDeadListener = Shizuku.OnBinderDeadListener {
+        ShizukuState.markReady(false)
+    }
+
     // File picker for import (defined at class level)
     private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { importPresetsFromUri(it) }
@@ -108,8 +117,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         
         // Shizuku binder listeners for auto-refresh on service start/stop
-        Shizuku.addBinderReceivedListenerSticky { ShizukuState.markReady(true) }
-        Shizuku.addBinderDeadListener { ShizukuState.markReady(false) }
+        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
+        Shizuku.addBinderDeadListener(binderDeadListener)
         
         ShizukuState.refresh()
         setContent {
@@ -141,8 +150,8 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
         // Remove Shizuku binder listeners to avoid leaks
         try {
-            Shizuku.removeBinderReceivedListener { ShizukuState.markReady(true) }
-            Shizuku.removeBinderDeadListener { ShizukuState.markReady(false) }
+            Shizuku.removeBinderReceivedListener(binderReceivedListener)
+            Shizuku.removeBinderDeadListener(binderDeadListener)
         } catch (e: Exception) {
             // ignore
         }
