@@ -73,13 +73,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import rikka.shizuku.Shizuku
-import dev.robloxflags.app.ui.theme.AppTheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import rikka.shizuku.Shizuku
 
 private const val PERMISSION_REQUEST = 1001
 private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
