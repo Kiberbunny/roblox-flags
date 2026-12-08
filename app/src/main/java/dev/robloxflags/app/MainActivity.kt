@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.widget.Toast
@@ -31,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -115,13 +117,19 @@ class MainActivity : ComponentActivity() {
 
         val fileName = "rbflags_${presetName.replace(" ", "_").lowercase()}.json"
         val contentValues = android.content.ContentValues().apply {
-            put(DocumentsContract.Document.COLUMN_DISPLAY_NAME, fileName)
-            put(DocumentsContract.Document.COLUMN_MIME_TYPE, "application/json")
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
         }
         val resolver: ContentResolver = context.contentResolver
-        val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
-        val uri = resolver.insert(DocumentsContract.getDocumentUri(downloadsDir), contentValues)
-            ?: resolver.insert(MediaStore.Files.getContentUri("external"), contentValues)
+        val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            resolver.insert(MediaStore.Files.getContentUri("external"), contentValues)
+        } else {
+            val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            resolver.insert(DocumentsContract.getDocumentUri(downloadsDir), contentValues)
+        }
 
         uri?.let {
             resolver.openOutputStream(it).use { it?.write(exportArray.toString(2).toByteArray()) }
@@ -153,6 +161,82 @@ class MainActivity : ComponentActivity() {
                 Toast.makeText(this, getString(R.string.toast_import_failed, e.message ?: "Invalid file"), Toast.LENGTH_SHORT).show()
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExportDialog(
+    presetNames: List<String>,
+    onExport: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+    flagsWriterPresets: List<Pair<String, String>>,
+    savedPresets: List<Pair<String, String>>
+) {
+    val allPresets = (flagsWriterPresets.map { it.first } + savedPresets.map { it.first }).distinct()
+    if (allPresets.isEmpty()) return
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dialog_export_title)) },
+        text = { Text(stringResource(R.string.dialog_export_select)) },
+        confirmButton = { },
+        dismissButton = { Text(stringResource(android.R.string.cancel)) }
+    ) {
+        Column {
+            allPresets.forEach { name ->
+                val presetJson = flagsWriterPresets.find { it.first == name }?.second
+                    ?: savedPresets.find { it.first == name }?.second
+                    ?: ""
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .clickable {
+                            onExport(name, presetJson)
+                            onDismiss()
+                        }
+                )
+                Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PresetMenuDialog(
+    onExportClick: () -> Unit,
+    onImportClick: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.menu_presets)) },
+        confirmButton = {
+            Text(stringResource(R.string.dialog_export), modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    onDismiss()
+                    onExportClick()
+                }
+                .padding(16.dp)
+            )
+        },
+        dismissButton = {
+            Text(stringResource(R.string.dialog_import), modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    onDismiss()
+                    onImportClick()
+                }
+                .padding(16.dp)
+            )
+        }
+    ) {
+        Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
     }
 }
 
@@ -195,9 +279,6 @@ fun FlagsScreen(
     val footerInfo = stringResource(R.string.footer_info)
     val footerAuthorFmt = stringResource(R.string.footer_author)
     val confirmDelete = stringResource(R.string.confirm_delete)
-    val menuPresets = stringResource(R.string.menu_presets)
-    val dialogExport = stringResource(R.string.dialog_export)
-    val dialogImport = stringResource(R.string.dialog_import)
 
     var rootReady by remember { mutableStateOf(false) }
     var json by remember { mutableStateOf("") }
@@ -209,7 +290,6 @@ fun FlagsScreen(
     var applying by remember { mutableStateOf(false) }
     var showPresetMenu by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
-    var exportPresetItems by remember { mutableStateOf<List<String>>(emptyList()) }
     val scope = rememberCoroutineScope()
 
     // TECNO/Transsion: Shizuku request kills app — show adb hint
@@ -227,7 +307,7 @@ fun FlagsScreen(
                     IconButton(onClick = { showPresetMenu = true }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_github),
-                            contentDescription = menuPresets,
+                            contentDescription = stringResource(R.string.menu_presets),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -477,82 +557,24 @@ fun FlagsScreen(
 
         // Export Dialog
         if (showExportDialog) {
-            val builtInNames = FlagsWriter.PRESETS.map { it.first }
-            val userNames = savedPresets.map { it.first }
-            val allNames = (builtInNames + userNames).distinct()
-            if (allNames.isEmpty()) {
-                LaunchedEffect(Unit) {
-                    // Will be handled by toast from activity
-                }
-            }
-            AlertDialog(
-                onDismissRequest = { showExportDialog = false },
-                title = { Text(stringResource(R.string.dialog_export_title)) },
-                text = { Text(stringResource(R.string.dialog_export_select)) },
-                confirmButton = { },
-                dismissButton = { Text(stringResource(android.R.string.cancel)) }
-            ) {
-                Column {
-                    allNames.forEach { name ->
-                        val presetJson = FlagsWriter.PRESETS.find { it.first == name }?.second
-                            ?: savedPresets.find { it.first == name }?.second
-                            ?: ""
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                                .clickable {
-                                    onExportPreset(name, presetJson)
-                                    showExportDialog = false
-                                }
-                        )
-                        androidx.compose.foundation.layout.Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-                    }
-                }
-            }
+            ExportDialog(
+                presetNames = emptyList(), // Not used, we use the ones inside
+                onExport = { name, presetJson ->
+                    onExportPreset(name, presetJson)
+                },
+                onDismiss = { showExportDialog = false },
+                flagsWriterPresets = FlagsWriter.PRESETS,
+                savedPresets = savedPresets
+            )
         }
 
         // Preset Menu (Export/Import)
         if (showPresetMenu) {
-            AlertDialog(
-                onDismissRequest = { showPresetMenu = false },
-                title = { Text(menuPresets) },
-                confirmButton = {
-                    Text(dialogExport, modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            showPresetMenu = false
-                            // Build export items
-                            val builtInNames = FlagsWriter.PRESETS.map { it.first }
-                            val userNames = savedPresets.map { it.first }
-                            exportPresetItems = (builtInNames + userNames).distinct()
-                            if (exportPresetItems.isEmpty()) {
-                                Toast.makeText(context, stringResource(R.string.toast_no_presets), Toast.LENGTH_SHORT).show()
-                            } else {
-                                showExportDialog = true
-                            }
-                        }
-                        .padding(16.dp)
-                    )
-                },
-                dismissButton = {
-                    Text(dialogImport, modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            showPresetMenu = false
-                            // Trigger import via activity - we'll use a callback
-                            (context as Activity).runOnUiThread {
-                                // This is a hack - proper way would be to pass callback
-                            }
-                        }
-                        .padding(16.dp)
-                    )
-                }
-            ) {
-                Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
-            }
+            PresetMenuDialog(
+                onExportClick = { showExportDialog = true },
+                onImportClick = onImportClick,
+                onDismiss = { showPresetMenu = false }
+            )
         }
     }
 }
