@@ -1,6 +1,9 @@
 package dev.robloxflags.app
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -11,6 +14,10 @@ object FlagPrefs {
 
     private const val PREFS = "flag_presets"
     private const val KEY_LIST = "list"
+
+    // Реактивный счётчик изменений — увеличивается при save/remove
+    var revision by mutableIntStateOf(0)
+        private set
 
     fun load(context: Context): List<Pair<String, String>> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -29,10 +36,12 @@ object FlagPrefs {
     fun save(context: Context, name: String, json: String) {
         val list = load(context).filterNot { it.first == name } + (name to json)
         store(context, list)
+        revision++
     }
 
     fun remove(context: Context, name: String) {
         store(context, load(context).filterNot { it.first == name })
+        revision++
     }
 
     private fun store(context: Context, list: List<Pair<String, String>>) {

@@ -371,7 +371,8 @@ fun FlagsScreen(
     var rootReady by remember { mutableStateOf(false) }
     var json by remember { mutableStateOf("") }
     var newName by remember { mutableStateOf("") }
-    var savedPresets by remember { mutableStateOf(FlagPrefs.load(context)) }
+    // Реактивное чтение пресетов через FlagPrefs.revision — обновляется автоматически после save/remove/import
+    val savedPresets = remember(FlagPrefs.revision) { FlagPrefs.load(context) }
     var presetsOpen by remember { mutableStateOf(false) }
     var myPresetsOpen by remember { mutableStateOf(false) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
@@ -567,7 +568,6 @@ fun FlagsScreen(
                                         OutlinedButton(
                                             onClick = {
                                                 FlagPrefs.remove(context, name)
-                                                savedPresets = FlagPrefs.load(context)
                                             }
                                         ) { Text(confirmDelete) }
                                     }
@@ -605,7 +605,6 @@ fun FlagsScreen(
                     onClick = {
                         if (newName.isNotBlank()) {
                             FlagPrefs.save(context, newName.trim(), json)
-                            savedPresets = FlagPrefs.load(context)
                             statusMsg = presetSavedFmt.replace("%s", newName.trim())
                             newName = ""
                         }
