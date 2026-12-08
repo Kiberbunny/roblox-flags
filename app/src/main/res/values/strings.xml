@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">RBflags</string>
+    <string name="app_name">RBFlags</string>
 
     <!-- Root -->
     <string name="root_title">Root</string>
@@ -58,6 +58,9 @@
     <!-- Footer -->
     <string name="footer_info">File: /data/local/tmp/ClientAppSettings.json. Roblox only reads allowlisted flags; ToS — grey area.</string>
     <string name="footer_author">Author: Kiberbunny · %s</string>
+
+    <!-- Telegram -->
+    <string name="telegram_desc">Telegram — идеи и баг-репорты</string>
 
     <!-- Dialog -->
     <string name="confirm_delete">Delete</string>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">RBflags</string>
+    <string name="app_name">RBFlags</string>
 
     <!-- Root -->
     <string name="root_title">Рут</string>
@@ -58,6 +58,9 @@
     <!-- Footer -->
     <string name="footer_info">Файл: /data/local/tmp/ClientAppSettings.json. Roblox чтит только allowlist флагов; ToS — серая зона.</string>
     <string name="footer_author">Автор: Kiberbunny · %s</string>
+
+    <!-- Telegram -->
+    <string name="telegram_desc">Telegram — идеи и баг-репорты</string>
 
     <!-- Dialog -->
     <string name="confirm_delete">✕</string>

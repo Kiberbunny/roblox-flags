@@ -69,6 +69,7 @@ import rikka.shizuku.Shizuku
 
 private const val PERMISSION_REQUEST = 1001
 private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
+private const val TELEGRAM_URL = "https://t.me"
 
 class MainActivity : ComponentActivity() {
 
@@ -369,6 +370,15 @@ fun FlagsScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_menu_import_export),
                             contentDescription = stringResource(R.string.menu_presets),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    IconButton(onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_URL)))
+                    }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_telegram),
+                            contentDescription = stringResource(R.string.telegram_desc),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
