@@ -87,17 +87,12 @@ class MainActivity : ComponentActivity() {
 
     // File picker for export destination
     private val exportDestinationLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        uri?.let { pendingExportUri ->
-            pendingExportUri?.let { uri ->
-                writeExportToUri(uri, pendingExportName, pendingExportJson)
-            }
-        }
+        uri?.let { writeExportToUri(it, pendingExportName!!, pendingExportJson!!) }
     }
 
     // Pending export data
     private var pendingExportName: String? = null
     private var pendingExportJson: String? = null
-    private var pendingExportUri: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,8 +123,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestExportDestination(presetName: String, presetJson: String) {
-        pendingExportName = presetName
-        pendingExportJson = presetJson
         val fileName = "rbflags_${presetName.replace(" ", "_").lowercase()}.json"
         exportDestinationLauncher.launch(arrayOf("application/json", fileName))
     }
@@ -147,7 +140,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun exportPreset(context: Context, presetName: String, presetJson: String) {
-        // Fallback for direct export (not used now, kept for compatibility)
         val exportObj = JSONObject().apply {
             put("n", presetName)
             put("j", presetJson)
