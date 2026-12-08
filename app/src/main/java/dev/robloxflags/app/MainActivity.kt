@@ -277,6 +277,7 @@ fun FlagsScreen(
     onImportClick: () -> Unit
 ) {
     val context = LocalContext.current
+    val activity = context as Activity
 
     // String resources (must be called in composable context)
     val appName = stringResource(R.string.app_name)
@@ -604,7 +605,7 @@ fun FlagsScreen(
         if (showPresetMenu) {
             PresetMenuDialog(
                 onExportClick = { showExportDialog = true },
-                onImportClick = { importLauncher.launch(arrayOf("application/json")) },
+                onImportClick = { (context as Activity).importLauncher.launch(arrayOf("application/json")) },
                 onDismiss = { showPresetMenu = false }
             )
         }
