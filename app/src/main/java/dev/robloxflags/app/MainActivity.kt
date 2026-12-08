@@ -336,7 +336,7 @@ fun FlagsScreen(
                 actions = {
                     IconButton(onClick = { showPresetMenu = true }) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_github),
+                            painter = painterResource(R.drawable.ic_menu_import_export),
                             contentDescription = stringResource(R.string.menu_presets),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
