@@ -27,6 +27,19 @@
     <string name="preset_fps_60">FPS 60</string>
     <string name="preset_pc_graphics">PC Graphics</string>
 
+    <!-- Export/Import -->
+    <string name="menu_presets">Presets</string>
+    <string name="dialog_export">Export</string>
+    <string name="dialog_import">Import</string>
+    <string name="dialog_export_title">Export Preset</string>
+    <string name="dialog_export_select">Select preset to export</string>
+    <string name="dialog_import_title">Import Presets</string>
+    <string name="toast_export_success">Exported to %s</string>
+    <string name="toast_export_failed">Export failed: %s</string>
+    <string name="toast_import_success">Imported %d preset(s)</string>
+    <string name="toast_import_failed">Import failed: %s</string>
+    <string name="toast_no_presets">No presets to export</string>
+
     <!-- JSON Input -->
     <string name="json_label">JSON Flags</string>
     <string name="preset_name_label">Preset Name</string>
