@@ -126,8 +126,7 @@ class MainActivity : ComponentActivity() {
         val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             resolver.insert(MediaStore.Files.getContentUri("external"), contentValues)
         } else {
-            val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            resolver.insert(android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", downloadsDir.absolutePath), contentValues)
+            resolver.insert(MediaStore.Files.getContentUri("external"), contentValues)
         }
 
         uri?.let {
@@ -166,7 +165,6 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExportDialog(
-    presetNames: List<String>,
     onExport: (String, String) -> Unit,
     onDismiss: () -> Unit,
     flagsWriterPresets: List<Pair<String, String>>,
@@ -215,24 +213,14 @@ fun PresetMenuDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.menu_presets)) },
         confirmButton = {
-            Text(stringResource(R.string.dialog_export), modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    onDismiss()
-                    onExportClick()
-                }
-                .padding(16.dp)
-            )
+            Button(onClick = { onDismiss(); onExportClick() }) {
+                Text(stringResource(R.string.dialog_export))
+            }
         },
         dismissButton = {
-            Text(stringResource(R.string.dialog_import), modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    onDismiss()
-                    onImportClick()
-                }
-                .padding(16.dp)
-            )
+            Button(onClick = { onDismiss(); onImportClick() }) {
+                Text(stringResource(R.string.dialog_import))
+            }
         }
     ) {
         Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
@@ -557,13 +545,8 @@ fun FlagsScreen(
         // Export Dialog
         if (showExportDialog) {
             val allPresets = (FlagsWriter.PRESETS.map { it.first } + savedPresets.map { it.first }).distinct()
-            if (allPresets.isEmpty()) {
-                LaunchedEffect(Unit) {
-                    // Will be handled by toast from activity
-                }
-            } else {
+            if (allPresets.isNotEmpty()) {
                 ExportDialog(
-                    presetNames = emptyList(),
                     onExport = { name, presetJson ->
                         onExportPreset(name, presetJson)
                     },
