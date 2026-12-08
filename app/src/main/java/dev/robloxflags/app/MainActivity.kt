@@ -30,20 +30,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -236,40 +239,49 @@ fun ExportDialog(
         modifier = Modifier,
         properties = androidx.compose.ui.window.DialogProperties(),
         content = {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Surface(
+                modifier = Modifier.padding(24.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp
             ) {
-                Text(stringResource(R.string.dialog_export_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.dialog_export_select), style = MaterialTheme.typography.bodyMedium)
-                Divider(modifier = Modifier.fillMaxWidth())
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                        .verticalScroll(rememberScrollState())
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    userPresets.forEach { name ->
-                        val presetJson = savedPresets.find { it.first == name }?.second ?: ""
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                                .clickable {
-                                    onExport(name, presetJson)
-                                    onDismiss()
-                                }
-                        )
-                        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                    Text(stringResource(R.string.dialog_export_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.dialog_export_select), style = MaterialTheme.typography.bodyMedium)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        userPresets.forEach { name ->
+                            val presetJson = savedPresets.find { it.first == name }?.second ?: ""
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                                    .clickable {
+                                        onExport(name, presetJson)
+                                        onDismiss()
+                                    }
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        }
                     }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    DialogButton(onClick = onDismiss, text = stringResource(android.R.string.cancel))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onDismiss) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    }
                 }
             }
         }
@@ -288,43 +300,47 @@ fun PresetMenuDialog(
         modifier = Modifier,
         properties = androidx.compose.ui.window.DialogProperties(),
         content = {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Surface(
+                modifier = Modifier.padding(24.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp
             ) {
-                Text(stringResource(R.string.menu_presets), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.dialog_choose_action), style = MaterialTheme.typography.bodyMedium)
-                Divider(modifier = Modifier.fillMaxWidth())
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    DialogButton(onClick = { onDismiss(); onExportClick() }, text = stringResource(R.string.dialog_export))
-                    DialogButton(onClick = { onDismiss(); onImportClick() }, text = stringResource(R.string.dialog_import))
-                    DialogButton(onClick = onDismiss, text = stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.menu_presets), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.dialog_choose_action), style = MaterialTheme.typography.bodyMedium)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { onDismiss(); onExportClick() },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.dialog_export)) }
+                        Button(
+                            onClick = { onDismiss(); onImportClick() },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.dialog_import)) }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onDismiss) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    }
                 }
             }
         }
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DialogButton(
-    onClick: () -> Unit,
-    text: String
-) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.padding(16.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    ) {
-        Text(text)
-    }
-}
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -344,10 +360,8 @@ fun FlagsScreen(
     val shizukuReady = stringResource(R.string.shizuku_ready)
     val shizukuNotReady = stringResource(R.string.shizuku_not_ready)
     val shizukuRequest = stringResource(R.string.shizuku_request)
-    val shizukuTranssionWarning = stringResource(R.string.shizuku_transsion_warning)
     val shizukuPreV11 = stringResource(R.string.shizuku_pre_v11)
     val shizukuUnavailableFmt = stringResource(R.string.shizuku_unavailable)
-    val shizukuDevHint = stringResource(R.string.shizuku_dev_hint)
     val presetsTitle = stringResource(R.string.presets_title)
     val myPresetsTitle = stringResource(R.string.my_presets_title)
     val presetSelectedFmt = stringResource(R.string.preset_selected)
@@ -465,24 +479,6 @@ fun FlagsScreen(
                             if (ShizukuState.ready) shizukuReady else shizukuNotReady,
                             style = MaterialTheme.typography.bodySmall
                         )
-                        if (isTranssion && !ShizukuState.ready) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                shizukuTranssionWarning,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                        // Dev hint for Shizuku (only when not ready, smaller font)
-                        if (!ShizukuState.ready) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                shizukuDevHint,
-                                fontSize = 11.sp,
-                                lineHeight = 14.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                            )
-                        }
                         Spacer(Modifier.height(6.dp))
                         OutlinedButton(
                             onClick = {

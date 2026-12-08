@@ -12,10 +12,8 @@
     <string name="shizuku_ready">Permission granted ✓</string>
     <string name="shizuku_not_ready">No permission. Confirm in Shizuku.</string>
     <string name="shizuku_request">Request Permission</string>
-    <string name="shizuku_transsion_warning">⚠ On Tecno/Infinix/Itel Shizuku may kill the app. Use ADB: adb shell sh /sdcard/Android/data/mo.shizuku.privileged.api/start.sh</string>
     <string name="shizuku_pre_v11">Shizuku: requires Android 11+ or root.</string>
     <string name="shizuku_unavailable">Shizuku unavailable: %s</string>
-    <string name="shizuku_dev_hint">No popup? Enable in Developer Options: \'Disable permission monitoring\' on Tecno/Infinix, or \'USB debugging (Security settings)\' on Xiaomi</string>
 
     <!-- Presets -->
     <string name="presets_title">Presets</string>

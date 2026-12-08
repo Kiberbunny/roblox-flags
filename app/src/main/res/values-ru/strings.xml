@@ -12,10 +12,8 @@
     <string name="shizuku_ready">Разрешение есть ✓</string>
     <string name="shizuku_not_ready">Нет разрешения. Подтверди в Shizuku.</string>
     <string name="shizuku_request">Запросить разрешение</string>
-    <string name="shizuku_transsion_warning">⚠ На Tecno/Infinix/Itel Shizuku может убить приложение. Используй ADB: adb shell sh /sdcard/Android/data/mo.shizuku.privileged.api/start.sh</string>
     <string name="shizuku_pre_v11">Shizuku: нужен Android 11+ или рут.</string>
     <string name="shizuku_unavailable">Shizuku недоступен: %s</string>
-    <string name="shizuku_dev_hint">Не всплывает окно? Включи в меню разработчика: на Tecno/Infinix — «Отключение контроля разрешений», на Xiaomi — «Отладку по USB (Настройки безопасности)»</string>
 
     <!-- Presets -->
     <string name="presets_title">Пресеты</string>
