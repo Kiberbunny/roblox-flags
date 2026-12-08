@@ -175,6 +175,7 @@ fun ExportDialog(
 
     AlertDialog(
         onDismiss,  // onDismissRequest
+        Modifier,   // modifier
         { },        // confirmButton (empty)
         { Text(stringResource(android.R.string.cancel)) },  // dismissButton
         { Text(stringResource(R.string.dialog_export_title)) },  // title
@@ -182,9 +183,8 @@ fun ExportDialog(
         androidx.compose.ui.window.DialogProperties()  // properties
     ) {
         Column {
-            val allPresets = (FlagsWriter.PRESETS.map { it.first } + savedPresets.map { it.first }).distinct()
             allPresets.forEach { name ->
-                val presetJson = FlagsWriter.PRESETS.find { it.first == name }?.second
+                val presetJson = flagsWriterPresets.find { it.first == name }?.second
                     ?: savedPresets.find { it.first == name }?.second
                     ?: ""
                 Text(
@@ -195,6 +195,7 @@ fun ExportDialog(
                         .padding(16.dp)
                         .clickable {
                             onExport(name, presetJson)
+                            onDismiss()
                         }
                 )
                 Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
@@ -212,6 +213,7 @@ fun PresetMenuDialog(
 ) {
     AlertDialog(
         onDismiss,  // onDismissRequest
+        Modifier,   // modifier
         { Button(onClick = { onDismiss(); onExportClick() }) { Text(stringResource(R.string.dialog_export)) } },  // confirmButton
         { Button(onClick = { onDismiss(); onImportClick() }) { Text(stringResource(R.string.dialog_import)) } },  // dismissButton
         { Text(stringResource(R.string.menu_presets)) },  // title
