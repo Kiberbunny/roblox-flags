@@ -175,8 +175,7 @@ fun ExportDialog(
 
     AlertDialog(
         onDismiss,  // onDismissRequest
-        Modifier,   // modifier
-        { },        // confirmButton (empty)
+        { },        // confirmButton
         { Text(stringResource(android.R.string.cancel)) },  // dismissButton
         { Text(stringResource(R.string.dialog_export_title)) },  // title
         { Text(stringResource(R.string.dialog_export_select)) },  // text
@@ -213,7 +212,6 @@ fun PresetMenuDialog(
 ) {
     AlertDialog(
         onDismiss,  // onDismissRequest
-        Modifier,   // modifier
         { Button(onClick = { onDismiss(); onExportClick() }) { Text(stringResource(R.string.dialog_export)) } },  // confirmButton
         { Button(onClick = { onDismiss(); onImportClick() }) { Text(stringResource(R.string.dialog_import)) } },  // dismissButton
         { Text(stringResource(R.string.menu_presets)) },  // title
