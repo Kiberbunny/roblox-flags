@@ -176,9 +176,17 @@ fun ExportDialog(
     AlertDialog(
         onDismiss,  // onDismissRequest
         { },        // confirmButton
+        Modifier,   // modifier
         { Text(stringResource(android.R.string.cancel)) },  // dismissButton
+        null,       // icon
         { Text(stringResource(R.string.dialog_export_title)) },  // title
         { Text(stringResource(R.string.dialog_export_select)) },  // text
+        androidx.compose.material3.AlertDialogDefaults.shape,
+        androidx.compose.material3.AlertDialogDefaults.containerColor,
+        androidx.compose.material3.AlertDialogDefaults.iconContentColor,
+        androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+        androidx.compose.material3.AlertDialogDefaults.textContentColor,
+        androidx.compose.material3.AlertDialogDefaults.TonalElevation,
         androidx.compose.ui.window.DialogProperties()  // properties
     ) {
         Column {
@@ -213,9 +221,17 @@ fun PresetMenuDialog(
     AlertDialog(
         onDismiss,  // onDismissRequest
         { Button(onClick = { onDismiss(); onExportClick() }) { Text(stringResource(R.string.dialog_export)) } },  // confirmButton
+        Modifier,   // modifier
         { Button(onClick = { onDismiss(); onImportClick() }) { Text(stringResource(R.string.dialog_import)) } },  // dismissButton
+        null,       // icon
         { Text(stringResource(R.string.menu_presets)) },  // title
         { Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) },  // text
+        androidx.compose.material3.AlertDialogDefaults.shape,
+        androidx.compose.material3.AlertDialogDefaults.containerColor,
+        androidx.compose.material3.AlertDialogDefaults.iconContentColor,
+        androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+        androidx.compose.material3.AlertDialogDefaults.textContentColor,
+        androidx.compose.material3.AlertDialogDefaults.TonalElevation,
         androidx.compose.ui.window.DialogProperties()  // properties
     )
 }
