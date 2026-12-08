@@ -172,8 +172,9 @@ fun ExportDialog(
     flagsWriterPresets: List<Pair<String, String>>,
     savedPresets: List<Pair<String, String>>
 ) {
-    val allPresets = (flagsWriterPresets.map { it.first } + savedPresets.map { it.first }).distinct()
-    if (allPresets.isEmpty()) return
+    // Only show user-created presets (savedPresets), not built-in ones
+    val userPresets = savedPresets.map { it.first }.distinct()
+    if (userPresets.isEmpty()) return
 
     BasicAlertDialog(
         onDismissRequest = onDismiss,
@@ -188,10 +189,8 @@ fun ExportDialog(
                 Text(stringResource(R.string.dialog_export_select), style = MaterialTheme.typography.bodyMedium)
                 Divider(modifier = Modifier.fillMaxWidth())
                 Column {
-                    allPresets.forEach { name ->
-                        val presetJson = flagsWriterPresets.find { it.first == name }?.second
-                            ?: savedPresets.find { it.first == name }?.second
-                            ?: ""
+                    userPresets.forEach { name ->
+                        val presetJson = savedPresets.find { it.first == name }?.second ?: ""
                         Text(
                             text = name,
                             style = MaterialTheme.typography.bodyMedium,
@@ -210,9 +209,7 @@ fun ExportDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(android.R.string.cancel))
-                    }
+                    DialogButton(onClick = onDismiss, text = stringResource(android.R.string.cancel))
                 }
             }
         }
@@ -242,15 +239,9 @@ fun PresetMenuDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    TextButton(onClick = { onDismiss(); onExportClick() }) {
-                        Text(stringResource(R.string.dialog_export))
-                    }
-                    TextButton(onClick = { onDismiss(); onImportClick() }) {
-                        Text(stringResource(R.string.dialog_import))
-                    }
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(android.R.string.cancel))
-                    }
+                    DialogButton(onClick = { onDismiss(); onExportClick() }, text = stringResource(R.string.dialog_export))
+                    DialogButton(onClick = { onDismiss(); onImportClick() }, text = stringResource(R.string.dialog_import))
+                    DialogButton(onClick = onDismiss, text = stringResource(android.R.string.cancel))
                 }
             }
         }
@@ -259,15 +250,17 @@ fun PresetMenuDialog(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TextButton(
+fun DialogButton(
     onClick: () -> Unit,
-    content: @Composable () -> Unit
+    text: String
 ) {
-    androidx.compose.material3.TextButton(
+    Button(
         onClick = onClick,
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier.padding(16.dp),
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     ) {
-        content()
+        Text(text)
     }
 }
 
@@ -588,8 +581,8 @@ fun FlagsScreen(
 
         // Export Dialog
         if (showExportDialog) {
-            val allPresets = (FlagsWriter.PRESETS.map { it.first } + savedPresets.map { it.first }).distinct()
-            if (allPresets.isNotEmpty()) {
+            val userPresets = savedPresets.map { it.first }.distinct()
+            if (userPresets.isNotEmpty()) {
                 ExportDialog(
                     onExport = { name, presetJson ->
                         onExportPreset(name, presetJson)
