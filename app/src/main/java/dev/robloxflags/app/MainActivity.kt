@@ -12,7 +12,6 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -326,12 +325,6 @@ fun FlagsScreen(
     // TECNO/Transsion: Shizuku request kills app — show adb hint
     val isTranssion = remember { Build.BRAND.lowercase() in setOf("tecno", "infinix", "itel", "transsion") }
 
-    // Import launcher - using rememberLauncherForActivityResult
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { importPresetsFromUri(it) }
-        savedPresets = FlagPrefs.load(context)
-    }
-
     LaunchedEffect(Unit) {
         rootReady = withContext(Dispatchers.IO) { RootSupport.available() }
     }
@@ -611,9 +604,12 @@ fun FlagsScreen(
         if (showPresetMenu) {
             PresetMenuDialog(
                 onExportClick = { showExportDialog = true },
-                onImportClick = { importLauncher.launch(arrayOf("application/json")) },
+                onImportClick = onImportClick,
                 onDismiss = { showPresetMenu = false }
             )
         }
     }
 }
+
+private const val PERMISSION_REQUEST = 1001
+private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
