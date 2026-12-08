@@ -89,7 +89,8 @@ class MainActivity : ComponentActivity() {
             AppTheme {
                 FlagsScreen(
                     onExportPreset = { name, json -> exportPreset(this, name, json) },
-                    onImportClick = { importLauncher.launch(arrayOf("application/json")) }
+                    onImportClick = { importLauncher.launch(arrayOf("application/json")) },
+                    onImportComplete = { savedPresets = FlagPrefs.load(this) }
                 )
             }
         }
@@ -271,7 +272,8 @@ fun DialogButton(
 @Composable
 fun FlagsScreen(
     onExportPreset: (String, String) -> Unit,
-    onImportClick: () -> Unit
+    onImportClick: () -> Unit,
+    onImportComplete: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -415,7 +417,7 @@ fun FlagsScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(shizukuRequest) }
                 }
-            }
+            )
 
             // Пресеты встроенные (шторка, по умолчанию закрыта)
             Card(Modifier.fillMaxWidth()) {
