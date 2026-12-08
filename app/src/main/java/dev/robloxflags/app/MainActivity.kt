@@ -174,15 +174,17 @@ fun ExportDialog(
     if (allPresets.isEmpty()) return
 
     AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_export_title)) },
-        text = { Text(stringResource(R.string.dialog_export_select)) },
-        confirmButton = { },
-        dismissButton = { Text(stringResource(android.R.string.cancel)) }
+        onDismiss,  // onDismissRequest
+        { },        // confirmButton (empty)
+        { Text(stringResource(android.R.string.cancel)) },  // dismissButton
+        { Text(stringResource(R.string.dialog_export_title)) },  // title
+        { Text(stringResource(R.string.dialog_export_select)) },  // text
+        androidx.compose.ui.window.DialogProperties()  // properties
     ) {
         Column {
+            val allPresets = (FlagsWriter.PRESETS.map { it.first } + savedPresets.map { it.first }).distinct()
             allPresets.forEach { name ->
-                val presetJson = flagsWriterPresets.find { it.first == name }?.second
+                val presetJson = FlagsWriter.PRESETS.find { it.first == name }?.second
                     ?: savedPresets.find { it.first == name }?.second
                     ?: ""
                 Text(
@@ -193,7 +195,6 @@ fun ExportDialog(
                         .padding(16.dp)
                         .clickable {
                             onExport(name, presetJson)
-                            onDismiss()
                         }
                 )
                 Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
@@ -210,21 +211,13 @@ fun PresetMenuDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.menu_presets)) },
-        confirmButton = {
-            Button(onClick = { onDismiss(); onExportClick() }) {
-                Text(stringResource(R.string.dialog_export))
-            }
-        },
-        dismissButton = {
-            Button(onClick = { onDismiss(); onImportClick() }) {
-                Text(stringResource(R.string.dialog_import))
-            }
-        }
-    ) {
-        Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
-    }
+        onDismiss,  // onDismissRequest
+        { Button(onClick = { onDismiss(); onExportClick() }) { Text(stringResource(R.string.dialog_export)) } },  // confirmButton
+        { Button(onClick = { onDismiss(); onImportClick() }) { Text(stringResource(R.string.dialog_import)) } },  // dismissButton
+        { Text(stringResource(R.string.menu_presets)) },  // title
+        { Text("Choose action", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) },  // text
+        androidx.compose.ui.window.DialogProperties()  // properties
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
