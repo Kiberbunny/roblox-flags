@@ -67,6 +67,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import rikka.shizuku.Shizuku
 
+// Constants must be at top for access from MainActivity class
+private const val PERMISSION_REQUEST = 1001
+private const val REPO_URL = "https://github.com/Kiberbunny/roblox-flags"
+
 class MainActivity : ComponentActivity() {
 
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
@@ -417,7 +421,7 @@ fun FlagsScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(shizukuRequest) }
                 }
-            )
+            }
 
             // Пресеты встроенные (шторка, по умолчанию закрыта)
             Card(Modifier.fillMaxWidth()) {
