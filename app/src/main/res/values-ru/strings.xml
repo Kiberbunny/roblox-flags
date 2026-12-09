@@ -14,6 +14,7 @@
     <string name="shizuku_request">Запросить разрешение</string>
     <string name="shizuku_pre_v11">Shizuku: нужен Android 11+ или рут.</string>
     <string name="shizuku_unavailable">Shizuku недоступен: %s</string>
+    <string name="shizuku_service_not_running">Служба Shizuku не запущена (откройте Shizuku).</string>
 
     <!-- Presets -->
     <string name="presets_title">Пресеты</string>

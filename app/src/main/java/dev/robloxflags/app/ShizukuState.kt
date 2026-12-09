@@ -13,8 +13,12 @@ object ShizukuState {
     var ready by mutableStateOf(ShizukuSupport.available())
         private set
 
+    var serviceRunning by mutableStateOf(ShizukuSupport.isServiceRunning())
+        private set
+
     fun refresh() {
         ready = ShizukuSupport.available()
+        serviceRunning = ShizukuSupport.isServiceRunning()
     }
 
     fun markReady(value: Boolean) {

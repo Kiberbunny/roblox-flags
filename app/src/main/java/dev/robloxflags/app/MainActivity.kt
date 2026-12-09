@@ -373,6 +373,7 @@ fun FlagsScreen(
     val shizukuRequest = stringResource(R.string.shizuku_request)
     val shizukuPreV11 = stringResource(R.string.shizuku_pre_v11)
     val shizukuUnavailableFmt = stringResource(R.string.shizuku_unavailable)
+    val shizukuServiceNotRunning = stringResource(R.string.shizuku_service_not_running)
     val presetsTitle = stringResource(R.string.presets_title)
     val myPresetsTitle = stringResource(R.string.my_presets_title)
     val presetSelectedFmt = stringResource(R.string.preset_selected)
@@ -487,14 +488,21 @@ fun FlagsScreen(
                         Text(shizukuTitle, style = MaterialTheme.typography.titleSmall)
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            if (ShizukuState.ready) shizukuReady else shizukuNotReady,
-                            style = MaterialTheme.typography.bodySmall
+                            if (ShizukuState.ready) shizukuReady
+                            else if (!ShizukuState.serviceRunning) shizukuServiceNotRunning
+                            else shizukuNotReady,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (ShizukuState.ready) MaterialTheme.colorScheme.onSurface
+                            else if (!ShizukuState.serviceRunning) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(6.dp))
                         OutlinedButton(
                             onClick = {
                                 try {
-                                    if (!Shizuku.isPreV11()) {
+                                    if (!Shizuku.pingBinder()) {
+                                        statusMsg = shizukuServiceNotRunning
+                                    } else if (!Shizuku.isPreV11()) {
                                         Shizuku.requestPermission(PERMISSION_REQUEST)
                                         statusMsg = shizukuNotReady
                                     } else {
