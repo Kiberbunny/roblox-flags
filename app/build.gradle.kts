@@ -47,8 +47,8 @@ android {
                 "proguard-rules.pro"
             )
             lint {
-                isAbortOnError = false
-                isCheckReleaseBuilds = false
+                abortOnError = false
+                checkReleaseBuilds = false
             }
         }
     }
