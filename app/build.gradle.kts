@@ -46,9 +46,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            lintOptions {
-                abortOnError = false
-                checkReleaseBuilds = false
+            lint {
+                isAbortOnError = false
+                isCheckReleaseBuilds = false
             }
         }
     }
