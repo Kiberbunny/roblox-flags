@@ -1,17 +1,6 @@
 package dev.robloxflags.app
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.content.ServiceConnection
-import android.os.IBinder
-import android.os.RemoteException
 import android.util.Log
-import androidx.concurrent.futures.await
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 import dev.robloxflags.app.IShellService
 
@@ -20,13 +9,11 @@ import dev.robloxflags.app.IShellService
  *
  * Порядок:
  *  1. root — если доступен `su` (Magisk/KernelSU/APatch);
- *  2. Shizuku — через bindUserService + AIDL (ShellUserService),
- *     совместимо с Android 13/14.
+ *  2. Shizuku — через Shizuku.newProcess (совместимо с Shizuku 13.x API).
  */
 object PrivilegedShell {
 
     private const val TAG = "PrivilegedShell"
-    private const val SERVICE_TIMEOUT_MS = 5000L
 
     private val SU_PATHS = listOf(
         "/system/bin/su",
@@ -59,59 +46,31 @@ object PrivilegedShell {
     }
 
     /**
-     * Выполняет команду через Shizuku bindUserService + AIDL (ShellUserService).
-     * Работает на Android 13/14, где newProcess отключён.
+     * Выполняет команду через Shizuku.newProcess (совместимо с Shizuku 13.x API).
+     * Использует метод newProcess из Shizuku 13.x API.
      */
     private fun runViaShizuku(cmd: String): ShellResult {
-        return runBlockingWithTimeout(SERVICE_TIMEOUT_MS) {
-            val service = connectToShellService()
-            service?.exec(cmd) ?: ShellResult(false, "Shizuku service not connected")
-        } ?: ShellResult(false, "Shizuku connection timeout or cancelled")
-    }
-
-    private suspend fun <T> runBlockingWithTimeout(timeoutMs: Long, block: suspend () -> T): T? {
-        return withTimeoutOrNull(timeoutMs) {
-            withContext(Dispatchers.IO) { block() }
-        }
-    }
-
-    private fun connectToShellService(): IShellService? {
-        val connected = CompletableDeferred<IBinder>()
-        val connection = object : ServiceConnection {
-            override fun onServiceConnected(name: ComponentName, service: IBinder) {
-                connected.complete(service)
+        return try {
+            val cls = Class.forName("rikka.shizuku.Shizuku")
+            val method = cls.declaredMethods.firstOrNull {
+                it.name == "newProcess" && it.parameterCount in 2..3
+            } ?: return ShellResult(false, "Shizuku.newProcess не найден")
+            method.isAccessible = true
+            val args = arrayOf("sh", "-c", cmd)
+            val process = when (method.parameterCount) {
+                3 -> method.invoke(null, args, null, null)
+                else -> method.invoke(null, args, null)
             }
-
-            override fun onServiceDisconnected(name: ComponentName) {
-                if (!connected.isCompleted) {
-                    connected.completeExceptionally(RuntimeException("Service disconnected"))
-                }
-            }
-        }
-
-        val intent = Intent("rikka.shizuku.action.START_USER_SERVICE")
-            .setPackage("dev.robloxflags.app")
-            .setComponent(ComponentName("dev.robloxflags.app", "dev.robloxflags.app.ShellUserService"))
-
-        val context = Shizuku.getContext() ?: return null
-
-        if (!context.bindService(intent, connection, Context.BIND_AUTO_CREATE)) {
-            Log.w(TAG, "Failed to bind Shizuku user service")
-            return null
-        }
-
-        val binder = try {
-            runBlockingWithTimeout(5000) { connected.await() }
+            val stream = process.javaClass.getMethod("getInputStream")
+                .invoke(process) as java.io.InputStream
+            val output = stream.bufferedReader().readText()
+            val waitFor: java.lang.reflect.Method = process.javaClass.getMethod("waitFor")
+            val code = waitFor.invoke(process) as Int
+            if (code == 0) ShellResult(true, null)
+            else ShellResult(false, output.trim().ifBlank { "exit $code" })
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to connect to Shizuku user service: ${e.message}")
-            context.unbindService(connection)
-            return null
+            Log.w(TAG, "Shizuku newProcess не удался: ${e.message}")
+            ShellResult(false, e.message ?: "Shizuku failed")
         }
-
-        val service = IShellService.Stub.asInterface(binder)
-
-        // Keep the connection alive by not unbinding immediately
-        // The service runs in its own process (:shizuku_shell)
-        return service
     }
 }
