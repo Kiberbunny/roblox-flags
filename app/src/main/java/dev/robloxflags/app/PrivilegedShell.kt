@@ -61,13 +61,21 @@ object PrivilegedShell {
                 3 -> method.invoke(null, args, null, null)
                 else -> method.invoke(null, args, null)
             }
-            val stream = process.javaClass.getMethod("getInputStream")
-                .invoke(process) as java.io.InputStream
-            val output = stream.bufferedReader().readText()
-            val waitFor: java.lang.reflect.Method = process.javaClass.getMethod("waitFor")
-            val code = waitFor.invoke(process) as Int
-            if (code == 0) ShellResult(true, null)
-            else ShellResult(false, output.trim().ifBlank { "exit $code" })
+            try {
+                val stream = process.javaClass.getMethod("getInputStream")
+                    .invoke(process) as java.io.InputStream
+                val output = stream.bufferedReader().readText()
+                val waitFor: java.lang.reflect.Method = process.javaClass.getMethod("waitFor")
+                val code = waitFor.invoke(process) as Int
+                if (code == 0) ShellResult(true, null)
+                else ShellResult(false, output.trim().ifBlank { "exit $code" })
+            } finally {
+                try {
+                    process.javaClass.getMethod("destroy").invoke(process)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to destroy Shizuku process: ${e.message}")
+                }
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Shizuku newProcess не удался: ${e.message}")
             ShellResult(false, e.message ?: "Shizuku failed")

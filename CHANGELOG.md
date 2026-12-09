@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-09
+
+### Changed
+- **Shizuku state sync**: Both `ready` and `serviceRunning` flags now updated atomically via `ShizukuState.refresh()` in permission listener and binder death listener
+- **Resource cleanup**: `PrivilegedShell.runViaShizuku` guarantees binder process destruction via `try/finally` with `process.destroy()`
+- **Code cleanup**: Removed unused `exportPreset()` method and `isTranssion` variable from MainActivity
+
+### Fixed
+- **README**: Corrected "Boost FPS" preset description to 60 FPS (matches actual `FlagsWriter.kt` code)
+
 ## [2.3.0] - 2026-12-09
 
 ### Added

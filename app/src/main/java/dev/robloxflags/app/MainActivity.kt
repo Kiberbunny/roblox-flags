@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
         if (requestCode == PERMISSION_REQUEST) {
             if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                ShizukuState.markReady(true)
+                ShizukuState.refresh()
             }
         }
     }
@@ -94,7 +94,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        ShizukuState.markReady(false)
+        ShizukuState.refresh()
     }
 
     // File picker for import (defined at class level)
@@ -176,36 +176,6 @@ class MainActivity : ComponentActivity() {
         val resolver: ContentResolver = contentResolver
         resolver.openOutputStream(uri).use { it?.write(exportArray.toString(2).toByteArray()) }
         runOnUiThread { Toast.makeText(this, getString(R.string.toast_export_success, uri.lastPathSegment ?: "file"), Toast.LENGTH_SHORT).show() }
-    }
-
-    private fun exportPreset(context: Context, presetName: String, presetJson: String) {
-        val exportObj = JSONObject().apply {
-            put("n", presetName)
-            put("j", presetJson)
-        }
-        val exportArray = JSONArray().put(exportObj)
-
-        val fileName = "rbflags_${presetName.replace(" ", "_").lowercase()}.json"
-        val contentValues = android.content.ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-            put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-            }
-        }
-        val resolver: ContentResolver = context.contentResolver
-        val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            resolver.insert(MediaStore.Files.getContentUri("external"), contentValues)
-        } else {
-            resolver.insert(MediaStore.Files.getContentUri("external"), contentValues)
-        }
-
-        uri?.let {
-            resolver.openOutputStream(it).use { it?.write(exportArray.toString(2).toByteArray()) }
-            runOnUiThread { Toast.makeText(this, getString(R.string.toast_export_success, fileName), Toast.LENGTH_SHORT).show() }
-        } ?: run {
-            runOnUiThread { Toast.makeText(this, getString(R.string.toast_export_failed, "No storage access"), Toast.LENGTH_SHORT).show() }
-        }
     }
 
     private fun importPresetsFromUri(uri: Uri) {
@@ -406,9 +376,6 @@ fun FlagsScreen(
     var showPresetMenu by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-
-    // TECNO/Transsion: Shizuku request kills app — show adb hint
-    val isTranssion = remember { Build.BRAND.lowercase() in setOf("tecno", "infinix", "itel", "transsion") }
 
     LaunchedEffect(Unit) {
         rootReady = withContext(Dispatchers.IO) { RootSupport.available() }
