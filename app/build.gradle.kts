@@ -12,20 +12,33 @@ android {
         applicationId = "dev.robloxflags.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "2.3"
+        versionCode = 6
+        versionName = "2.4"
     }
 
     buildFeatures {
         compose = true
-        aidl = true
+    }
+
+    // Release signing config — uses env vars in CI, falls back to debug key locally
+    val keystoreFile = System.getenv("KEYSTORE_FILE")
+    if (keystoreFile != null && keystoreFile.isNotBlank()) {
+        signingConfigs.create("release") {
+            storeFile = file(keystoreFile)
+            storePassword = System.getenv("KEY_STORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("ALIAS") ?: ""
+            keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+        }
     }
 
     buildTypes {
         release {
-            // Подпись debug-ключом — чтобы release можно было установить
-            // (в CI нет продакшен-ключа).
-            signingConfig = signingConfigs.getByName("debug")
+            // Release signing config (uses env vars in CI, debug key locally)
+            if (keystoreFile != null && keystoreFile.isNotBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
