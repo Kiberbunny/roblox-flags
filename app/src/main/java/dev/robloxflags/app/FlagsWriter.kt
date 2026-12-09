@@ -18,7 +18,7 @@ object FlagsWriter {
 
     /** Базовые пресеты (некоторые из аллоулиста комьюнити). */
     val PRESETS = listOf(
-        "Boost FPS" to """{"DFIntTaskSchedulerTargetFps":120,"FFlagDebugGraphicsPreferOpenGLES3":true,"FFlagDisablePostFx":true,"FFlagDisableShadows":true,"FFlagDisableGlobalShadows":true,"FFlagDisableBloom":true,"FFlagDisableDepthOfField":true,"FIntDebugForceMSAASamples":0,"FIntRenderShadowIntensity":0,"DFFlagTextureQualityOverrideEnabled":true,"DFIntTextureQualityOverride":0,"DFIntDebugFRMQualityLevelOverride":1,"DFIntCSGLevelOfDetailSwitchingDistance":100,"FIntFRMMaxGrassDistance":0,"FIntFRMMinGrassDistance":0}""",
+        "Boost FPS" to """{"DFIntTaskSchedulerTargetFps":60,"FFlagDebugGraphicsPreferOpenGLES3":true,"FFlagDisablePostFx":true,"FFlagDisableShadows":true,"FFlagDisableGlobalShadows":true,"FFlagDisableBloom":true,"FFlagDisableDepthOfField":true,"FIntDebugForceMSAASamples":0,"FIntRenderShadowIntensity":0,"DFFlagTextureQualityOverrideEnabled":true,"DFIntTextureQualityOverride":0,"DFIntDebugFRMQualityLevelOverride":1,"DFIntCSGLevelOfDetailSwitchingDistance":100,"FIntFRMMaxGrassDistance":0,"FIntFRMMinGrassDistance":0}""",
         "120 FPS + optimizations" to """{"DFIntTaskSchedulerTargetFps":120,"DFIntTextureQualityOverride":1,"DFIntDebugFRMQualityLevelOverride":1,"FFlagDebugGraphicsPreferD3D11":true}""",
         "FPS 120" to """{"DFIntTaskSchedulerTargetFps":120}""",
         "FPS 60" to """{"DFIntTaskSchedulerTargetFps":60}""",
