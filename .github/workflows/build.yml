@@ -32,7 +32,6 @@ jobs:
           gradle-version: '8.9'
 
       - name: Decode Keystore
-        if: ${{ secrets.SIGNING_KEY != '' }}
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
         run: |

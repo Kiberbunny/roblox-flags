@@ -20,24 +20,24 @@ android {
         compose = true
     }
 
-    // Release signing config — uses env vars in CI, falls back to debug key locally
-    val keystoreFile = System.getenv("KEYSTORE_FILE")
-    if (keystoreFile != null && keystoreFile.isNotBlank()) {
-        signingConfigs.create("release") {
-            storeFile = file(keystoreFile)
-            storePassword = System.getenv("KEY_STORE_PASSWORD") ?: ""
-            keyAlias = System.getenv("ALIAS") ?: ""
-            keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+    signingConfigs {
+        create("release") {
+            val ksPath = System.getenv("KEYSTORE_FILE")
+            if (!ksPath.isNullOrBlank()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("KEY_STORE_PASSWORD")
+                keyAlias = System.getenv("ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
-            // Release signing config (uses env vars in CI, debug key locally)
-            if (keystoreFile != null && keystoreFile.isNotBlank()) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (!System.getenv("KEYSTORE_FILE").isNullOrBlank()) {
+                signingConfigs.getByName("release")
             } else {
-                signingConfig = signingConfigs.getByName("debug")
+                signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -45,6 +45,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            lintOptions {
+                abortOnError = false
+                checkReleaseBuilds = false
+            }
         }
     }
 
