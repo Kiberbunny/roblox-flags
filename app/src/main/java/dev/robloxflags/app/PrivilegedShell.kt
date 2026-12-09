@@ -1,18 +1,27 @@
 package dev.robloxflags.app
 
+import android.content.ComponentName
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.IBinder
 import android.util.Log
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import rikka.shizuku.Shizuku
+import dev.robloxflags.app.IShellService
 
 /**
  * Выполнение привилегированных shell-команд.
  *
  * Порядок:
  *  1. root — если доступен `su` (Magisk/KernelSU/APatch);
- *  2. Shizuku — через Shizuku.newProcess (совместимо с Shizuku 13.x API).
+ *  2. Shizuku — через Shizuku.bindUserService + AIDL (ShellUserService),
+ *     совместимо с Shizuku 13+ и Android 13-16.
  */
 object PrivilegedShell {
 
     private const val TAG = "PrivilegedShell"
+    private const val SERVICE_TIMEOUT_MS = 5000L
 
     private val SU_PATHS = listOf(
         "/system/bin/su",
@@ -45,31 +54,68 @@ object PrivilegedShell {
     }
 
     /**
-     * Выполняет команду через Shizuku.newProcess (совместимо с Shizuku 13.x API).
-     * Использует метод newProcess из Shizuku 13.x API.
+     * Выполняет команду через Shizuku.bindUserService + AIDL (ShellUserService).
+     * Совместимо с Shizuku 13+ и Android 13-16.
      */
     private fun runViaShizuku(cmd: String): ShellResult {
-        return try {
-            val cls = Class.forName("rikka.shizuku.Shizuku")
-            val method = cls.declaredMethods.firstOrNull {
-                it.name == "newProcess" && it.parameterCount in 2..3
-            } ?: return ShellResult(false, "Shizuku.newProcess не найден")
-            method.isAccessible = true
-            val args = arrayOf("sh", "-c", cmd)
-            val process = when (method.parameterCount) {
-                3 -> method.invoke(null, args, null, null)
-                else -> method.invoke(null, args, null)
+        val latch = CountDownLatch(1)
+        var service: IShellService? = null
+
+        val listener = object : Shizuku.OnBindUserServiceListener {
+            override fun onServiceConnected(service: IShellService?) {
+                synchronized(this) {
+                    runViaShizuku.this.service = service
+                    latch.countDown()
+                }
             }
-            val stream = process.javaClass.getMethod("getInputStream")
-                .invoke(process) as java.io.InputStream
-            val output = stream.bufferedReader().readText()
-            val waitFor: java.lang.reflect.Method = process.javaClass.getMethod("waitFor")
-            val code = waitFor.invoke(process) as Int
-            if (code == 0) ShellResult(true, null)
-            else ShellResult(false, output.trim().ifBlank { "exit $code" })
-        } catch (e: Exception) {
-            Log.w(TAG, "Shizuku newProcess не удался: ${e.message}")
-            ShellResult(false, e.message ?: "Shizuku failed")
+
+            override fun onServiceDisconnected() {
+                synchronized(this) {
+                    latch.countDown()
+                }
+            }
+        }
+
+        val args = Shizuku.UserServiceArgs(
+            "dev.robloxflags.app",
+            "dev.robloxflags.app.ShellUserService",
+            version = 1
+        )
+
+        val connected = Shizuku.bindUserService(args, listener)
+
+        if (!connected) {
+            return ShellResult(false, "Shizuku.bindUserService returned false")
+        }
+
+        // Wait for connection
+        if (!latch.await(5, TimeUnit.SECONDS)) {
+            Shizuku.unbindUserService(
+                Shizuku.UserServiceArgs("dev.robloxflags.app", "dev.robloxflags.app.ShellUserService", version = 1),
+                object : Shizuku.OnBindUserServiceListener {
+                    override fun onServiceConnected(service: IShellService?) {}
+                    override fun onServiceDisconnected() {}
+                }
+            )
+            return ShellResult(false, "Shizuku service connection timeout")
+        }
+
+        // Get the service
+        var service: IShellService? = null
+        synchronized(this) {
+            service = this@runViaShizuku.service
+        }
+
+        return if (service != null) {
+            try {
+                val result = service.exec(cmd)
+                if (result.startsWith("OK")) ShellResult(true, null)
+                else ShellResult(false, result.removePrefix("ERR:"))
+            } catch (e: Exception) {
+                ShellResult(false, "Shizuku exec failed: ${e.message}")
+            }
+        } else {
+            ShellResult(false, "Shizuku service not connected")
         }
     }
 }

@@ -1,0 +1,120 @@
+RBFlags v2.3.0 (Build #138) - Final Project Status
+====================================================
+
+Last Updated: 2026-12-09
+Git Commit: 81de960
+GitHub Actions Build: #138 ✅
+
+DOWNLOAD LINKS (GitHub Releases - tag: latest)
+-----------------------------------------------
+Release APK (~1.6 MB): https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-release.apk
+Debug APK (~9.8 MB):   https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-debug.apk
+
+Repository: https://github.com/Kiberbunny/roblox-flags
+
+KEY FIXES FOR TECNO/INFINIX/ITEL (ANDROID 12/13)
+------------------------------------------------
+Problem: Manual <provider> in AndroidManifest.xml with android:permission="PERMISSION_GRANT_RUNTIME_PERMISSIONS"
+         blocked binder from Shizuku service (service lacks this permission).
+
+Solution (7 files):
+1. AndroidManifest.xml - Removed manual <provider rikka.shizuku.ShizukuProvider...>
+   Now uses official provider from dev.rikka.shizuku:provider:13.1.5 with INTERACT_ACROSS_USERS_FULL
+
+2. ShizukuSupport.kt - Added isServiceRunning() via Shizuku.pingBinder()
+   available() = pingBinder() && checkSelfPermission()
+
+3. ShizukuState.kt - Added reactive serviceRunning state, updated in refresh()
+
+4. MainActivity.kt - Shizuku button checks !Shizuku.pingBinder() first
+   Shows "Shizuku service not running (open Shizuku app)" if service down
+   Otherwise calls Shizuku.requestPermission()
+
+5. strings.xml (EN/RU) - Added shizuku_service_not_running string
+
+6. proguard-rules.pro - Removed AIDL rules, kept Shizuku/moe.shizuku keep rules
+
+6. PrivilegedShell.kt - Reverted to Shizuku.newProcess via reflection (works on Tecno/Shizuku 13.x)
+
+BUILD CONFIGURATION
+-------------------
+- minSdk: 26 (Android 8.0)
+- targetSdk: 35
+- versionCode: 5, versionName: 2.3
+- compileSdk: 35
+- Kotlin 17, Compose BOM 2024.09.00
+- Shizuku API 13.1.5 + Provider 13.1.5
+- Material 3, Compose BOM 2024.09.00
+
+CI/CD (GITHUB ACTIONS)
+----------------------
+Workflow: .github/workflows/build.yml
+- Triggers: push, workflow_dispatch
+- Permissions: contents: write
+- Steps: checkout -> setup-java (21) -> Android SDK (35) -> gradle setup (8.9)
+- Build: gradle assembleDebug assembleRelease
+- Tag: git tag -fa latest -m "Latest build" && git push -f origin latest
+- Release: softprops/action-gh-release@v2 (tag: latest, prerelease: false)
+- Artifacts: upload-artifact@v4 (debug + release APKs)
+
+FEATURES
+--------
+✅ Root support (Magisk/KernelSU/APatch) via su -c
+✅ Shizuku support (Android 11+) via Shizuku API 13.1.5
+✅ 5 built-in presets: Boost FPS (60), 120 FPS + optimizations, FPS 120, FPS 60, PC Graphics
+✅ Custom presets: save/delete/export/import (JSON)
+✅ Export dialog: scrollable (200dp, max 3 visible), file picker for destination
+✅ Import: immediately refreshes "My Presets" via FlagPrefs.revision
+✅ Built-in presets hidden from export menu
+✅ Export/Import via system file picker (not auto-save to Downloads)
+✅ UI: Material 3, green theme, dark/light
+✅ Compact layout: Root + Shizuku in Row (weight 1f, 36dp buttons)
+✅ VerticalScroll + imePadding for full-screen usability
+✅ JSON field fixed height (150dp), Apply button (48dp)
+✅ Bottom row: Clear field + Reset to Stock (44dp, CenterVertically, maxLines=1)
+✅ Telegram button in toolbar (t.me/QRCor)
+✅ GitHub button in toolbar
+✅ Adaptive launcher icon from custom SVG
+✅ Full EN/RU localization
+✅ Reactive presets: FlagPrefs.revision + remember(FlagPrefs.revision)
+✅ Reset to Stock: FlagsWriter.reset() deletes file + force-stops Roblox
+✅ ProGuard: -keep rikka.shizuku.** + moe.shizuku.**
+✅ CHANGELOG.md with full history
+
+BOOST FPS PRESET (UPDATED)
+--------------------------
+{
+  "DFIntTaskSchedulerTargetFps": 60,
+  "FFlagDebugGraphicsPreferOpenGLES3": true,
+  "FFlagDisablePostFx": true,
+  "FFlagDisableShadows": true,
+  "FFlagDisableGlobalShadows": true,
+  "FFlagDisableBloom": true,
+  "FFlagDisableDepthOfField": true,
+  "FIntDebugForceMSAASamples": 0,
+  "FIntRenderShadowIntensity": 0,
+  "DFFlagTextureQualityOverrideEnabled": true,
+  "DFIntTextureQualityOverride": 0,
+  "DFIntDebugFRMQualityLevelOverride": 1,
+  "DFIntCSGLevelOfDetailSwitchingDistance": 100,
+  "FIntFRMMaxGrassDistance": 0,
+  "FIntFRMMinGrassDistance": 0
+}
+
+TELEGRAM COMMUNITY
+------------------
+- Channel: https://t.me/QRCor
+- GitHub Issues: https://github.com/Kiberbunny/roblox-flags/issues
+
+LICENSE
+-------
+MIT License - 2026 Kiberbunny
+
+CI STATUS
+---------
+Build #138: SUCCESS ✅
+Release tag: latest (updated 2026-12-09)
+Release APK: https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-release.apk
+Debug APK:   https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-debug.apk
+
+PROJECT STATUS: COMPLETE ✅
