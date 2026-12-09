@@ -2,7 +2,6 @@ package dev.robloxflags.app
 
 import android.util.Log
 import rikka.shizuku.Shizuku
-import dev.robloxflags.app.IShellService
 
 /**
  * Выполнение привилегированных shell-команд.
