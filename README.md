@@ -38,7 +38,7 @@ RBFlags пишет `/data/local/tmp/ClientAppSettings.json` — файл, кот
 
 | Вариант | Ссылка | Размер | Примечание |
 |---------|--------|--------|------------|
-| **Release (рекомендуемый)** | [`app-release.apk`](https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-release.apk) | ~1.6 MB | Минифицирован, оптимизирован, подписан debug-ключом |
+| **Release (рекомендуемый)** | [`app-release.apk`](https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-release.apk) | ~1.6 MB | Минифицирован, оптимизирован, подписан релизным ключом (поддерживает обновления поверх старой версии) |
 | **Debug** | [`app-debug.apk`](https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-debug.apk) | ~9.8 MB | Полные символы, для отладки |
 
 **Прямые ссылки (без регистрации):**

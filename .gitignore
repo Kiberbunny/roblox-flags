@@ -7,3 +7,6 @@ captures/
 *.apk
 *.jks
 *.keystore
+rbflags_code*.txt
+FULL_PROJECT*.txt
+PROJECT_STATUS.txt
