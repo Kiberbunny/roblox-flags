@@ -26,6 +26,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Shizuku user service для выполнения shell-команд через bindUserService -->
+        <service
+            android:name=".ShellUserService"
+            android:exported="true"
+            android:process=":shizuku_shell"
+            android:permission="rikka.shizuku.permission.USE_SHIZUKU">
+            <intent-filter>
+                <action android:name="rikka.shizuku.action.START_USER_SERVICE" />
+            </intent-filter>
+        </service>
+
     </application>
 
 </manifest>
