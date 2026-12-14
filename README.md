@@ -9,13 +9,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Kiberbunny/roblox-flags/releases/tag/latest">
-    <img alt="GitHub release" src="https://img.shields.io/github/v/release/Kiberbunny/roblox-flags?label=Latest%20Release&display_name=tag&include_prereleases=false&color=0B7A1E">
+  <a href="https://github.com/Kiberbunny/roblox-flags/releases/latest">
+    <img alt="GitHub release" src="https://img.shields.io/github/v/release/Kiberbunny/roblox-flags?label=Latest%20Release&include_prereleases=false&color=0B7A1E">
   </a>
-  <a href="https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-release.apk">
+  <a href="https://github.com/Kiberbunny/roblox-flags/releases/latest/download/app-release.apk">
     <img alt="Download Release APK" src="https://img.shields.io/badge/Download-app--release.apk-0B7A1E?logo=android&logoColor=white">
   </a>
-  <a href="https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-debug.apk">
+  <a href="https://github.com/Kiberbunny/roblox-flags/releases/latest/download/app-debug.apk">
     <img alt="Download Debug APK" src="https://img.shields.io/badge/Download-app--debug.apk-4ADE50?logo=android&logoColor=white">
   </a>
   <img alt="minSdk" src="https://img.shields.io/badge/minSdk-26%20(Android%208.0)-green">
@@ -38,12 +38,12 @@ RBFlags пишет `/data/local/tmp/ClientAppSettings.json` — файл, кот
 
 | Вариант | Ссылка | Размер | Примечание |
 |---------|--------|--------|------------|
-| **Release (рекомендуемый)** | [`app-release.apk`](https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-release.apk) | ~1.6 MB | Минифицирован, оптимизирован, подписан релизным ключом (поддерживает обновления поверх старой версии) |
-| **Debug** | [`app-debug.apk`](https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-debug.apk) | ~9.8 MB | Полные символы, для отладки |
+| **Release (рекомендуемый)** | [`app-release.apk`](https://github.com/Kiberbunny/roblox-flags/releases/latest/download/app-release.apk) | ~1.6 MB | Минифицирован, оптимизирован, подписан релизным ключом (поддерживает обновления поверх старой версии) |
+| **Debug** | [`app-debug.apk`](https://github.com/Kiberbunny/roblox-flags/releases/latest/download/app-debug.apk) | ~9.8 MB | Полные символы, для отладки |
 
 **Прямые ссылки (без регистрации):**
-- Release: `https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-release.apk`
-- Debug: `https://github.com/Kiberbunny/roblox-flags/releases/download/latest/app-debug.apk`
+- Release: `https://github.com/Kiberbunny/roblox-flags/releases/latest/download/app-release.apk`
+- Debug: `https://github.com/Kiberbunny/roblox-flags/releases/latest/download/app-debug.apk`
 
 ### Установка
 1. Скачай APK → установи на телефон.
