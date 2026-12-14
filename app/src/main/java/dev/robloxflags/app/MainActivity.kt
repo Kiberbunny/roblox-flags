@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -173,31 +174,45 @@ class MainActivity : ComponentActivity() {
         }
         val exportArray = JSONArray().put(exportObj)
 
-        val resolver: ContentResolver = contentResolver
-        resolver.openOutputStream(uri).use { it?.write(exportArray.toString(2).toByteArray()) }
-        runOnUiThread { Toast.makeText(this, getString(R.string.toast_export_success, uri.lastPathSegment ?: "file"), Toast.LENGTH_SHORT).show() }
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val resolver: ContentResolver = contentResolver
+                    resolver.openOutputStream(uri).use { output ->
+                        checkNotNull(output) { "Cannot open output file" }
+                        output.write(exportArray.toString(2).toByteArray())
+                    }
+                }
+                Toast.makeText(this@MainActivity, getString(R.string.toast_export_success, uri.lastPathSegment ?: "file"), Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, getString(R.string.toast_export_failed, e.message ?: "unknown error"), Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun importPresetsFromUri(uri: Uri) {
-        try {
-            val resolver: ContentResolver = contentResolver
-            val jsonString = resolver.openInputStream(uri).use { it?.bufferedReader()?.readText() } ?: return
-            val array = JSONArray(jsonString)
-            var imported = 0
-            for (i in 0 until array.length()) {
-                val obj = array.getJSONObject(i)
-                val name = obj.getString("n")
-                val json = obj.getString("j")
-                JSONObject(json) // validate
-                FlagPrefs.save(this, name, json)
-                imported++
-            }
-            runOnUiThread {
-                Toast.makeText(this, getString(R.string.toast_import_success, imported), Toast.LENGTH_SHORT).show()
-            }
-        } catch (e: Exception) {
-            runOnUiThread {
-                Toast.makeText(this, getString(R.string.toast_import_failed, e.message ?: "Invalid file"), Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            try {
+                val presets = withContext(Dispatchers.IO) {
+                    val resolver: ContentResolver = contentResolver
+                    val jsonString = resolver.openInputStream(uri).use { input ->
+                        checkNotNull(input) { "Cannot open input file" }
+                        input.bufferedReader().readText()
+                    }
+                    val array = JSONArray(jsonString)
+                    (0 until array.length()).map { index ->
+                        val obj = array.getJSONObject(index)
+                        val name = obj.getString("n").trim()
+                        val json = obj.getString("j")
+                        require(name.isNotEmpty()) { "Preset name is empty" }
+                        JSONObject(json) // validate
+                        name to json
+                    }
+                }
+                presets.forEach { (name, json) -> FlagPrefs.save(this@MainActivity, name, json) }
+                Toast.makeText(this@MainActivity, getString(R.string.toast_import_success, presets.size), Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, getString(R.string.toast_import_failed, e.message ?: "Invalid file"), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -208,7 +223,6 @@ class MainActivity : ComponentActivity() {
 fun ExportDialog(
     onExport: (String, String) -> Unit,
     onDismiss: () -> Unit,
-    flagsWriterPresets: List<Pair<String, String>>,
     savedPresets: List<Pair<String, String>>
 ) {
     // Only show user-created presets (savedPresets), not built-in ones
@@ -682,7 +696,6 @@ fun FlagsScreen(
                         onExportPreset(name, presetJson)
                     },
                     onDismiss = { showExportDialog = false },
-                    flagsWriterPresets = FlagsWriter.PRESETS,
                     savedPresets = savedPresets
                 )
             }

@@ -47,6 +47,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleDebug assembleRelease
 
+      - name: Report release APK size
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          du -h "$APK"
+          unzip -l "$APK" | sort -k1,1nr | head -20
+
       - name: Clean up Keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
